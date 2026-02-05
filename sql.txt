@@ -1,0 +1,176 @@
+-- ========== USERS (tạo trước) ==========
+CREATE TABLE users (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(150) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    role VARCHAR(50) DEFAULT 'user',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ========== DANH MỤC ==========
+CREATE TABLE categories (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    created_by INT REFERENCES users(id),
+    updated_by INT REFERENCES users(id),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ========== THƯƠNG HIỆU ==========
+CREATE TABLE brands (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    created_by INT REFERENCES users(id),
+    updated_by INT REFERENCES users(id),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ========== SẢN PHẨM ==========
+CREATE TABLE products (
+    id SERIAL PRIMARY KEY,
+    category_id INT REFERENCES categories(id),
+    brand_id INT REFERENCES brands(id),
+    name VARCHAR(255) NOT NULL,
+    description TEXT,
+    created_by INT REFERENCES users(id),
+    updated_by INT REFERENCES users(id),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ========== BIẾN THỂ ==========
+CREATE TABLE product_variants (
+    id SERIAL PRIMARY KEY,
+    product_id INT REFERENCES products(id),
+    sku VARCHAR(50) UNIQUE,
+    status VARCHAR(20) DEFAULT 'active',
+    created_by INT REFERENCES users(id),
+    updated_by INT REFERENCES users(id),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ========== THUỘC TÍNH ==========
+CREATE TABLE attributes (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    created_by INT REFERENCES users(id),
+    updated_by INT REFERENCES users(id),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ========== GIÁ TRỊ THUỘC TÍNH ==========
+CREATE TABLE attribute_values (
+    id SERIAL PRIMARY KEY,
+    attribute_id INT REFERENCES attributes(id),
+    value VARCHAR(100) NOT NULL,
+    created_by INT REFERENCES users(id),
+    updated_by INT REFERENCES users(id),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ========== LIÊN KẾT BIẾN THỂ - THUỘC TÍNH ==========
+CREATE TABLE variant_attributes (
+    variant_id INT REFERENCES product_variants(id),
+    attribute_value_id INT REFERENCES attribute_values(id),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (variant_id, attribute_value_id)
+);
+
+-- ========== TỒN KHO ==========
+CREATE TABLE inventory (
+    variant_id INT PRIMARY KEY REFERENCES product_variants(id),
+    quantity INT NOT NULL,
+    created_by INT REFERENCES users(id),
+    updated_by INT REFERENCES users(id),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ========== GIÁ ==========
+CREATE TABLE prices (
+    variant_id INT PRIMARY KEY REFERENCES product_variants(id),
+    price DECIMAL(10,2) NOT NULL,
+    created_by INT REFERENCES users(id),
+    updated_by INT REFERENCES users(id),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ========== GIẢM GIÁ ==========
+CREATE TABLE discounts (
+    id SERIAL PRIMARY KEY,
+    variant_id INT REFERENCES product_variants(id),
+    discount_percent INT DEFAULT 0,
+    start_date DATE,
+    end_date DATE,
+    created_by INT REFERENCES users(id),
+    updated_by INT REFERENCES users(id),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ========== ẢNH ==========
+CREATE TABLE product_images (
+    id SERIAL PRIMARY KEY,
+    product_id INT REFERENCES products(id),
+    image_url TEXT NOT NULL,
+    created_by INT REFERENCES users(id),
+    updated_by INT REFERENCES users(id),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE variant_images (
+    id SERIAL PRIMARY KEY,
+    variant_id INT REFERENCES product_variants(id),
+    image_url TEXT NOT NULL,
+    created_by INT REFERENCES users(id),
+    updated_by INT REFERENCES users(id),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ========== CART ==========
+CREATE TABLE carts (
+    id SERIAL PRIMARY KEY,
+    user_id INT REFERENCES users(id),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE cart_items (
+    id SERIAL PRIMARY KEY,
+    cart_id INT REFERENCES carts(id),
+    variant_id INT REFERENCES product_variants(id),
+    quantity INT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ========== ORDER ==========
+CREATE TABLE orders (
+    id SERIAL PRIMARY KEY,
+    user_id INT REFERENCES users(id),
+    total_price DECIMAL(12,2),
+    status VARCHAR(50) DEFAULT 'pending',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE order_items (
+    id SERIAL PRIMARY KEY,
+    order_id INT REFERENCES orders(id),
+    variant_id INT REFERENCES product_variants(id),
+    quantity INT NOT NULL,
+    price DECIMAL(10,2) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);

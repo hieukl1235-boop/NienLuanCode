@@ -1,0 +1,67 @@
+Route 
+    - tạo với tham số 
+     + Tham số bắt buộc /user/{$id}
+     + Tham số không bắt buộc /user/{$id?} định nghĩa giá trị mặc định vào function 
+    - Có thể đặt tên cho route ->name để gọi ra màn hình là {{route('home')}}
+    - Có thể nhóm các route 
+     VD Route::prefix('/products)->group(function ())
+     {
+        Route:: // đây có thể là hàm không cần tham số
+        Route:: // đây là hàm có tham số
+        .....
+     }
+    - nhóm theo Controller
+        Route::controller(tên class::class)->group(function(){
+            // gọi hàm không cần gọi lại controller
+        })
+    - Route::fallback // tự tạo ra giao diện hiển thị lỗi 404
+    
+ MVC   
+    - Model : quản lí dữ liệu và tương tác database
+    - View : hiển thị giao diện 
+    - Controller: xử lý logic trung gian giữa M và V
+
+    User -> Request(URL) -> C (->V) -> gọi M -> trả dữ liệu 
+Middleware : trạm kiểm tra an ninh trên sân bay. trước khi hành khách lên máy bay họ phải được kiểm tra
+    - Xác thực người dùng 
+    - Kiểm tra quyền truy cập 
+    - Ghi log Request
+    - Bảo vệ CSRF
+    - Xử lý header CORS 
+    => lên trang laravel xem thêm 
+    các bước 
+    + B1 tạo Middleware : php artisan make:middleware ....
+    + B2 Xử lý logic trong Middleware
+    + B3 Đăng kí middleware
+        + Global Middleware (cho tất cả Request cho ứng dụng )
+            vào bootrap -> $middleware->append(tên class::class)
+        + Middleware aliases (cho đường dẫn cụ thể)
+            vào bootrap -> $middleware->alias(
+                [
+                    'access.time'=> tên class::class
+                ]
+            )
+        Route::...->middleware('acess.time) (có thể gọi thẳng tên )
+        + làm được trong Controller (xem thêm)
+
+ Resource Controller: 
+        có sẳn 7 phương thức phổ biến khi thao tác 
+        CRUD (create, Read, Update, Delete)
+        php artisan make::controller tên --resource
+        Route::resource
+
+Request Lifecycle
+    Public/index.php -> autoload -> load app -> http Kernel ->
+    bootrap -> Register service Provider -> Boot service Provider
+    -> Middleware -> dispatch -> Route -> controller -> response 
+    -> Teminate Middleware
+
+
+
+
+
+
+
+hàm all(): lấy dữ liệu toàn bộ bảng
+    Carbon::now(): thời gian hiện tại
+    Carbon::createFromTime(giờ, phút) Tạo thời điểm 

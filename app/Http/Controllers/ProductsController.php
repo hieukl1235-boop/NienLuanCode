@@ -1,0 +1,44 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Models\Product;
+use App\Models\Category;
+use App\Models\Variant_attribute;
+
+class ProductsController extends Controller
+{
+  public function index()
+  {
+    $products = Product::with([
+      'category',
+      'productImages',
+      'productVariants.price',
+      'productVariants.discount'=> function ($q) {
+        $q->where('start_date', '<=', now())
+          ->where(function ($q){
+            $q->where('end_date', '>=', now())
+               ->orWhereNull('end_date');
+          });
+      },
+    ])->get();
+    $categories = Category::all();
+    return view('products.index', compact('products', 'categories'));
+  }
+  
+  public function productDetail($id)
+  {
+    $p = Product::with([
+      'category',
+      'brand',
+      'productVariants.variantImages',
+      'productVariants.variantAttributes.attributeValue.Attribute',
+    ])->findOrFail(id: $id);
+    $attributeNames = $p->ProductVariants
+      ->flatMap(fn($v) => $v->variantAttributes)   // gộp tất cả variantAttributes
+      ->map(fn($va) => $va->attributeValue->attribute->name) // lấy tên thuộc tính
+      ->unique(); // loại trùng
+    return view('products.product_detail', compact('p', 'attributeNames'));
+  }
+}
