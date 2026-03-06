@@ -10,8 +10,14 @@ use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Http\Requests\InsertProductToCart;
 use App\Http\Requests\UpdateCart;
-
-class SellerController extends Controller
+use App\Models\OrderItem;
+use App\Models\Order;
+use App\Http\Requests\BuyRequest;
+use App\Models\inventory;
+use App\Models\Address;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+class SellerController extends Controller 
 {
     public function index()
     {
@@ -51,7 +57,7 @@ class SellerController extends Controller
             'productVariants.price',
             'productVariants.discount' => function ($q) {
                 $q->where('start_date', '<=', now())
-                  ->where('end_date', '>=', now());
+                    ->where('end_date', '>=', now());
             },
             'productVariants.variantImages',
             'productVariants.variantAttributes.attributeValue.attribute',
@@ -82,27 +88,25 @@ class SellerController extends Controller
         }
     }
 
-  public function updateCartItem(UpdateCart $request)
-{
-    $user = Auth::user()->id;
+    public function updateCartItem(UpdateCart $request)
+    {
+        $user = Auth::user()->id;
 
-    $item = CartItem::whereHas('cart', function ($q) use ($user) {
-        $q->where('user_id', $user);
-    })->where('variant_id', $request->variant_id)->firstOrFail();
+        $item = CartItem::whereHas('cart', function ($q) use ($user) {
+            $q->where('user_id', $user);
+        })->where('variant_id', $request->variant_id)->firstOrFail();
 
-    if ($request->action === 'increase') {
-        $item->quantity++;
-    } 
-    elseif ($request->action === 'decrease' && $item->quantity > 1) {
-        $item->quantity--;
-    } 
-    elseif ($request->filled('quantity')) {
-        $item->quantity = max(1, (int) $request->quantity);
+        if ($request->action === 'increase') {
+            $item->quantity++;
+        } elseif ($request->action === 'decrease' && $item->quantity > 1) {
+            $item->quantity--;
+        } elseif ($request->filled('quantity')) {
+            $item->quantity = max(1, (int) $request->quantity);
+        }
+
+        $item->save();
+        return redirect()->back()->with('success', 'Cập nhật giỏ hàng thành công');
     }
-
-    $item->save();
-    return redirect()->back()->with('success', 'Cập nhật giỏ hàng thành công');
-}
 
 
     public function deleteCartItem($id)
@@ -118,5 +122,58 @@ class SellerController extends Controller
         $item->delete();
 
         return redirect()->back()->with('success', 'Xóa sản phẩm khỏi giỏ hàng thành công');
+    }
+
+    // đặt hàng 
+    function buy(BuyRequest $request)
+    {
+        $address = DB::table('addresses')->where('user_id', Auth::id())->first();
+        if (!$address) {
+            return redirect()->back()->with('error', 'Vui lòng thêm địa chỉ trước khi đặt hàng');
+        }
+        $infor = DB::table('users')->where('id', Auth::id())->first();
+        if (!$infor) {
+            return redirect()->back()->with('error', 'Vui lòng cập nhật thông tin cá nhân trước khi đặt hàng');
+        }
+        $cart = Cart::where('user_id', Auth::id())->with('cartItems.productVariant.inventory', 'cartItems.productVariant.product')->firstOrFail();
+        // kiểm tra số lượng
+        foreach ($cart->cartItems as $ci) {
+            $variant = $ci->productVariant;
+            if ($ci->quantity > $variant->inventory->quantity) {
+                return redirect()->back()->with('error', 'Sản phẩm ' . $variant->product->name . ' chỉ còn ' . $variant->inventory->quantity . ' sản phẩm trong kho');
+            }
+        }
+        // tao don hang 
+        $order = Order::create([
+            'user_id' => Auth::id(),
+            'total_price' => $request->total   ,
+            'status' => 'Chờ xác nhận',
+        ]);
+        // tao order item
+        foreach ($cart->cartItems as $ci) {
+            OrderItem::create([
+                'order_id' => $order->id,
+                'variant_id' => $ci->variant_id,
+                'quantity' => $ci->quantity,
+                'price' => $ci->productVariant->price->price - ($ci->productVariant->price->price * $ci->productVariant->discount->discount_percent / 100 ?? 0),
+            ]);
+            // tru so luong trong kho
+            $quantity = $ci->productVariant->inventory->quantity - $ci->quantity;
+            inventory::where(
+                'variant_id' , $ci->variant_id
+            )->update([
+                'quantity' => $quantity
+            ]);
+            // xoa cart item
+            $ci->delete();
+        }
+    }
+
+    // xem don hang 
+    public function orders()
+    {
+        $orders = Order::where('user_id', Auth::id())->with('orderItems.variant.product.productImages',
+        'orderItems.variant.inventory','orderItems.variant.variantAttributes.attributeValue','orderItems.variant.discount')->get();
+        return view('products.order', compact('orders'));
     }
 }

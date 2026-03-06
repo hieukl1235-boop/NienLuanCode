@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreAddressRequest ;
 use App\Http\Requests\RegisterRequest;
 use App\Http\Requests\LoginRequest;
 use Illuminate\Http\Request;
@@ -9,7 +10,9 @@ use App\Models\User;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
-
+use Illuminate\Support\Facades\DB;
+use App\Models\Address ;
+use App\Http\Requests\UpdateUserProfile;
 class UserController extends Controller
 {
     public function showregister()
@@ -53,5 +56,51 @@ class UserController extends Controller
         $request->session()->regenerateToken();
 
         return redirect('/');
+    }
+
+    // thêm địa chỉ 
+    public function addAddressView()
+    {
+        return view('address.create');
+    }
+    public function addAddress(StoreAddressRequest  $request)
+    {
+        $checK = Address::where('user_id', Auth::id())->first();
+        if($checK){
+             DB::table('addresses')->update([
+                'user_id' => Auth::id(),
+                'province' => $request->input('province'),
+                'district' => $request->input('district'),
+                'ward' => $request->input('ward'),
+            ]);
+        }
+        else{
+            DB::table('addresses')->insert([
+                'user_id' => Auth::id(),
+                'province' => $request->input('province'),
+                'district' => $request->input('district'),
+                'ward' => $request->input('ward'),
+            ]);
+        }
+        return redirect()->route('user.profile')->with('success', 'Cập nhật địa chỉ thành công!');
+    }
+
+    public function userProfile()
+    {
+        $user = Auth::user();
+        $profile = $user->userProfile;
+        $address = Address::where('user_id', Auth::id())->first();
+        return view('users.userProfile', compact('user', 'profile', 'address'));
+    }
+
+    public function updateUserProfile(UpdateUserProfile $request)
+    {
+        DB::table('user_profiles')->update([
+            'user_id' => Auth::id(),
+            'phone' => $request->input('phone'),
+        ]);
+        DB::table('users')->where('id', Auth::id())->update([
+            'name' => $request->input('name'),
+        ]);
     }
 }

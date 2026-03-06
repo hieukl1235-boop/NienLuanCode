@@ -1,81 +1,120 @@
 <!DOCTYPE html>
-<html>
+<html lang="vi">
 <head>
     <meta charset="utf-8">
     <title>Nhập địa chỉ</title>
 </head>
 <body>
 
-<form method="POST" action="/address">
+<form method="POST" action="{{ route('user.add_address') }}">
     @csrf
 
+    <!-- TỈNH -->
     <label>Tỉnh / Thành phố</label><br>
-    <select id="province" name="province" required>
+    <select id="province" required>
         <option value="">-- Chọn tỉnh --</option>
-    </select><br><br>
+    </select>
+    <input type="hidden" name="province" id="province_name">
+    <br><br>
 
+    <!-- HUYỆN -->
     <label>Quận / Huyện</label><br>
-    <select id="district" name="district" required>
+    <select id="district" required>
         <option value="">-- Chọn huyện --</option>
-    </select><br><br>
+    </select>
+    <input type="hidden" name="district" id="district_name">
+    <br><br>
 
+    <!-- XÃ -->
     <label>Phường / Xã</label><br>
-    <select id="ward" name="ward" required>
+    <select id="ward" required>
         <option value="">-- Chọn xã --</option>
-    </select><br><br>
+    </select>
+    <input type="hidden" name="ward" id="ward_name">
+    <br><br>
 
     <button type="submit">Lưu địa chỉ</button>
 </form>
 
-{{-- JS để gọi API --}}
 <script>
 const provinceSelect = document.getElementById('province');
 const districtSelect = document.getElementById('district');
 const wardSelect = document.getElementById('ward');
 
-// Load tỉnh
+const provinceName = document.getElementById('province_name');
+const districtName = document.getElementById('district_name');
+const wardName = document.getElementById('ward_name');
+
+
+// ================= LOAD TỈNH =================
 fetch('https://provinces.open-api.vn/api/p/')
   .then(res => res.json())
   .then(data => {
     data.forEach(p => {
-      provinceSelect.innerHTML +=
-        `<option value="${p.code}">${p.name}</option>`;
+      const option = document.createElement('option');
+      option.value = p.code;          // dùng code cho API
+      option.textContent = p.name;    // hiển thị tên
+      option.dataset.name = p.name;   // lưu tên
+      provinceSelect.appendChild(option);
     });
   });
 
-// Khi chọn tỉnh → load huyện
+
+// ================= LOAD HUYỆN =================
 provinceSelect.addEventListener('change', function () {
-    let code = this.value;
+    const selected = this.options[this.selectedIndex];
+    provinceName.value = selected.dataset.name || '';
+
     districtSelect.innerHTML = '<option value="">-- Chọn huyện --</option>';
     wardSelect.innerHTML = '<option value="">-- Chọn xã --</option>';
 
-    if (!code) return;
+    districtName.value = '';
+    wardName.value = '';
 
-    fetch(`https://provinces.open-api.vn/api/p/${code}?depth=2`)
+    if (!this.value) return;
+
+    fetch(`https://provinces.open-api.vn/api/p/${this.value}?depth=2`)
       .then(res => res.json())
       .then(data => {
         data.districts.forEach(d => {
-          districtSelect.innerHTML +=
-            `<option value="${d.code}">${d.name}</option>`;
+          const option = document.createElement('option');
+          option.value = d.code;
+          option.textContent = d.name;
+          option.dataset.name = d.name;
+          districtSelect.appendChild(option);
         });
       });
 });
 
-// Khi chọn huyện → load xã
+
+// ================= LOAD XÃ =================
 districtSelect.addEventListener('change', function () {
-    let code = this.value;
+    const selected = this.options[this.selectedIndex];
+    districtName.value = selected.dataset.name || '';
+
     wardSelect.innerHTML = '<option value="">-- Chọn xã --</option>';
+    wardName.value = '';
 
-    if (!code) return;
+    if (!this.value) return;
 
-    fetch(`https://provinces.open-api.vn/api/d/${code}?depth=2`)
+    fetch(`https://provinces.open-api.vn/api/d/${this.value}?depth=2`)
       .then(res => res.json())
       .then(data => {
         data.wards.forEach(w => {
-          wardSelect.innerHTML +=
-            `<option value="${w.code}">${w.name}</option>`;
+          const option = document.createElement('option');
+          option.value = w.code;
+          option.textContent = w.name;
+          option.dataset.name = w.name;
+          wardSelect.appendChild(option);
         });
       });
+});
+
+
+// ================= LƯU TÊN XÃ =================
+wardSelect.addEventListener('change', function () {
+    const selected = this.options[this.selectedIndex];
+    wardName.value = selected.dataset.name || '';
 });
 </script>
 

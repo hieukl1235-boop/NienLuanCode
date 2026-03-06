@@ -64,13 +64,13 @@
 
             <!-- Variant -->
             <div class="variant-section">
-                <div class="variant-label">
+                {{-- <div class="variant-label">
                     @foreach($attributeNames as $s)
                         <div class="variant-option active">
                             <span>{{ $s }}</span>
                         </div>
                     @endforeach
-                </div>
+                </div> --}}
                 <div class="variant-options">
                     @foreach($p->Productvariants as $ps)
                         @foreach ($ps->variantAttributes as $va)

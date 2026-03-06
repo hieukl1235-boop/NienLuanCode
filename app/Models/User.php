@@ -34,4 +34,16 @@ class User extends Authenticatable
             'password' => bcrypt($request->input('password')),
         ]);
     }
+    public function addresses()
+    {
+        return $this->hasMany(Address::class, 'user_id');
+    }
+    public function userProfile()
+    {
+        return $this->hasOne(User_profile::class, 'user_id');
+    }
+    public function reviews()
+    {
+        return $this->hasMany(review::class, 'user_id');
+    }
 }

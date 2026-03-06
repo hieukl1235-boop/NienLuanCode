@@ -25,6 +25,10 @@ Route::controller(UserController::class)->group(function () {
     Route::get('/login', 'showLoginForm')->name('login');
     Route::post('/login',  'loginpost')->name(name: 'user.login.post');
     Route::post('/logout', 'logout')->name('user.logout');
+    Route::get('/add-address', 'addAddressView')->name('user.add_address_view');
+    Route::post('/add-address', 'addAddress')->name('user.add_address');
+    Route::get('/profile', 'userProfile')->name('user.profile');
+    Route::post('/updateProfile', 'updateUserProfile')->name('user.Updateprofile');
 });
 
 Route::controller(SellerController::class)->middleware('auth')->group(function () {
@@ -33,4 +37,6 @@ Route::controller(SellerController::class)->middleware('auth')->group(function (
     Route::post('/insert-to-cart', 'insertToCart')->name('insert_to_cart');
     Route::put('/update-cart-item', 'updateCartItem')->name('cart.update');
     Route::delete('/delete-cart-item/{id}', 'deleteCartItem')->name('cart.delete');
+    Route::post('/checkout', 'buy')->name('cart.checkout');
+    Route::get('/orders', 'orders')->name('orders');
 });
