@@ -1,264 +1,294 @@
 <!DOCTYPE html>
 <html lang="vi">
-
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Đơn hàng của tôi</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:           #F2F8F3;
+      --white:        #FFFFFF;
+      --dark:         #162418;
+      --accent:       #2A7A3B;
+      --accent-light: #E4F4E7;
+      --accent-mid:   #C2E3C8;
+      --muted:        #5C7A62;
+      --border:       #D0E8D5;
+      --gold:         #D4A853;
     }
 
     body {
-      background: #f7f7f7;
-      font-family: 'Inter', sans-serif;
-      color: #1a1a1a;
-      padding: 24px 16px 48px;
+      background: var(--bg);
+      font-family: 'DM Sans', sans-serif;
+      color: var(--dark);
+      min-height: 100vh;
+      padding: 32px 16px 64px;
     }
 
     .wrap {
-      max-width: 560px;
+      max-width: 600px;
       margin: 0 auto;
     }
 
-    h1 {
+    .btn-back {
+      width: 38px; height: 38px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--white);
+      color: var(--accent);
       font-size: 18px;
-      font-weight: 600;
-      margin-bottom: 16px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      transition: all .2s;
+    }
+    .btn-back:hover {
+      background: var(--accent);
+      color: var(--white);
+      border-color: var(--accent);
     }
 
-    /* Tabs */
+    /* ── Header ── */
+    .page-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .page-header .icon {
+      width: 42px; height: 42px;
+      background: var(--accent);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--dark);
+    }
+
+    /* ── Tabs ── */
     .tabs {
       display: flex;
-      gap: 6px;
-      margin-bottom: 16px;
+      gap: 8px;
+      margin-bottom: 24px;
       overflow-x: auto;
       scrollbar-width: none;
+      padding-bottom: 2px;
     }
-
-    .tabs::-webkit-scrollbar {
-      display: none;
-    }
-
+    .tabs::-webkit-scrollbar { display: none; }
     .tab {
       flex-shrink: 0;
-      padding: 5px 14px;
+      padding: 6px 16px;
       border-radius: 20px;
       font-size: 13px;
-      border: 1px solid #e0e0e0;
-      background: #fff;
-      color: #888;
+      font-weight: 500;
+      border: 1.5px solid var(--border);
+      background: var(--white);
+      color: var(--muted);
       cursor: pointer;
+      transition: all .2s;
     }
-
+    .tab:hover { border-color: var(--accent); color: var(--accent); }
     .tab.active {
-      background: #1a1a1a;
-      color: #fff;
-      border-color: #1a1a1a;
+      background: var(--accent);
+      color: var(--white);
+      border-color: var(--accent);
     }
 
-    /* Card */
+    /* ── Card ── */
     .card {
-      background: #fff;
-      border-radius: 12px;
-      border: 1px solid #ebebeb;
-      margin-bottom: 12px;
+      background: var(--white);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
       overflow: hidden;
+      transition: box-shadow .25s, transform .25s;
+    }
+    .card:hover {
+      box-shadow: 0 8px 32px rgba(42,122,59,.1);
+      transform: translateY(-2px);
     }
 
+    /* ── Card Head ── */
     .card-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 14px;
-      border-bottom: 1px solid #f0f0f0;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--accent-light);
     }
-
     .shop {
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 600;
+      color: var(--dark);
     }
-
     .order-no {
-      font-size: 11px;
-      color: #aaa;
+      font-size: 11.5px;
+      color: var(--muted);
       margin-top: 2px;
     }
 
+    /* ── Status Badges ── */
     .badge {
       font-size: 11.5px;
-      font-weight: 600;
-      padding: 4px 10px;
+      font-weight: 700;
+      padding: 5px 12px;
       border-radius: 20px;
+      letter-spacing: .03em;
+      white-space: nowrap;
     }
+    .b-done    { background: #EAFAF1; color: #15803D; }
+    .b-ship    { background: #FFFBEB; color: #B45309; }
+    .b-process { background: #EFF6FF; color: #1D4ED8; }
+    .b-cancel  { background: #FEF2F2; color: #B91C1C; }
 
-    .b-done {
-      background: #f0fdf4;
-      color: #16a34a;
-    }
-
-    .b-ship {
-      background: #fffbeb;
-      color: #d97706;
-    }
-
-    .b-process {
-      background: #eff6ff;
-      color: #2563eb;
-    }
-
-    .b-cancel {
-      background: #fef2f2;
-      color: #dc2626;
-    }
-
-    /* Product row */
+    /* ── Item ── */
     .item {
       display: flex;
-      gap: 12px;
-      padding: 12px 14px;
-      border-bottom: 1px solid #f5f5f5;
+      gap: 14px;
+      padding: 14px 18px;
+      border-bottom: 1px solid #F0F7F1;
+      align-items: flex-start;
     }
-
-    .item:last-of-type {
-      border-bottom: none;
-    }
+    .item:last-of-type { border-bottom: none; }
 
     .item img {
-      width: 64px;
-      height: 64px;
-      border-radius: 8px;
+      width: 72px; height: 72px;
+      border-radius: 10px;
       object-fit: cover;
-      border: 1px solid #f0f0f0;
+      border: 1px solid var(--border);
       flex-shrink: 0;
+      background: var(--bg);
     }
 
-    .item-info {
-      flex: 1;
-      min-width: 0;
-    }
+    .item-info { flex: 1; min-width: 0; }
 
     .item-name {
-      font-size: 13.5px;
-      font-weight: 500;
-      margin-bottom: 3px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 4px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      color: var(--dark);
     }
-
     .item-var {
       font-size: 12px;
-      color: #aaa;
-      margin-bottom: 6px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      background: var(--accent-light);
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 20px;
     }
-
     .item-bot {
       display: flex;
       align-items: center;
       justify-content: space-between;
     }
-
     .qty {
       font-size: 12px;
-      color: #999;
+      color: var(--muted);
+      background: var(--bg);
+      padding: 3px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
     }
-
     .price {
-      font-size: 14px;
-      font-weight: 600;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--accent);
     }
-
     .price .old {
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 400;
       color: #bbb;
       text-decoration: line-through;
-      margin-right: 4px;
+      margin-right: 5px;
     }
 
-    /* Footer */
+    /* ── Card Foot ── */
     .card-foot {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 14px;
-      background: #fafafa;
-      border-top: 1px solid #f0f0f0;
+      padding: 14px 18px;
+      background: #FAFCFA;
+      border-top: 1px solid var(--border);
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 10px;
     }
-
     .total {
-      font-size: 14px;
-      font-weight: 600;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--dark);
     }
-
     .total span {
       font-size: 11px;
-      color: #aaa;
+      color: var(--muted);
       font-weight: 400;
       display: block;
-      margin-bottom: 1px;
+      margin-bottom: 2px;
+      letter-spacing: .04em;
+      text-transform: uppercase;
     }
 
-    .btns {
-      display: flex;
-      gap: 7px;
-    }
+    /* ── Buttons ── */
+    .btns { display: flex; gap: 8px; flex-wrap: wrap; }
 
     .btn {
-      padding: 7px 14px;
-      border-radius: 8px;
-      font-size: 12.5px;
-      font-weight: 500;
+      padding: 8px 18px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: 'DM Sans', sans-serif;
       cursor: pointer;
-      border: 1px solid #e0e0e0;
-      background: #fff;
-      color: #555;
-      transition: background .15s;
+      border: 1.5px solid var(--border);
+      background: var(--white);
+      color: var(--muted);
+      transition: all .2s;
     }
-
     .btn:hover {
-      background: #f5f5f5;
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-light);
     }
-
     .btn.dark {
-      background: #1a1a1a;
-      color: #fff;
-      border-color: #1a1a1a;
+      background: var(--accent);
+      color: var(--white);
+      border-color: var(--accent);
     }
-
     .btn.dark:hover {
-      background: #333;
+      background: #1f5e2c;
+      border-color: #1f5e2c;
     }
   </style>
 </head>
 
 <body>
   <div class="wrap">
-    <h1>Đơn hàng của tôi</h1>
 
-    <div class="tabs">
-      <div class="tab active">Tất cả</div>
-      <div class="tab">Đang xử lý</div>
-      <div class="tab">Đang giao</div>
-      <div class="tab">Đã nhận</div>
-      <div class="tab">Đã huỷ</div>
+    <div class="page-header">
+      <button class="btn-back" onclick="history.back()">&#8592;</button>
+      <div class="icon">🛍</div>
+      <h1>Đơn hàng của tôi</h1>
     </div>
 
-    <!-- Đã giao -->
     @foreach ($orders as $o)
       @foreach ($o->orderItems as $oi)
         <div class="card">
           <div class="card-head">
             <div>
-              <div class="shop">ID đơn hàng: #{{ $o->id }}</div>
-              <div class="order-no">{{$oi->created_at}}</div>
+              <div class="shop">Đơn hàng #{{ $o->id }}</div>
+              <div class="order-no">{{ $oi->created_at }}</div>
             </div>
             <div class="badge b-ship">{{ $o->status }}</div>
           </div>
@@ -272,138 +302,47 @@
               <div class="item-var">
                 @foreach ($oi->variant->variantAttributes as $va)
                   {{ $va->attributeValue->value }} ·
-
                 @endforeach
               </div>
               <div class="item-bot">
-                <div class="qty">{{ $oi->quantity }}</div>
-                @if($oi->variant->discount->discount_percent !=0)
-                @php
-                $discounted_price = $oi->variant->price->price - ($oi->variant->price->price * $oi->variant->discount->discount_percent / 100);
-                @endphp
-                
-                <div class="price"><span class="old">{{ number_format($discounted_price ) }}₫</span>{{number_format($oi->variant->price->price)}}₫</div>
+                <div class="qty">x{{ $oi->quantity }}</div>
+                @if($oi->variant->discount->discount_percent != 0)
+                  @php
+                    $discounted_price = $oi->variant->price->price - ($oi->variant->price->price * $oi->variant->discount->discount_percent / 100);
+                  @endphp
+                  <div class="price">
+                    <span class="old">{{ number_format($oi->variant->price->price) }}₫</span>
+                    {{ number_format($discounted_price) }}₫
+                  </div>
                 @endif
               </div>
             </div>
           </div>
 
-          
-
           <div class="card-foot">
-            <div class="total"><span>Tổng thanh toán</span>{{ number_format($o->total_price) }}₫</div>
+            <div class="total">
+              <span>Tổng thanh toán</span>
+              {{ number_format($o->total_price) }}₫
+            </div>
             <div class="btns">
-              <button class="btn">⭐ Đánh giá</button>
-              <button class="btn">🔄 Mua lại</button>
+              @if($o->status == 'Đã nhận')
+                <form method="get" action="{{ route('reviews', $oi->variant->product->id) }}">
+                  <button class="btn">⭐ Đánh giá</button>
+                </form>
+              @elseif($o->status == 'Chờ xác nhận')
+              <form method="post" action="{{ route('order.cancel',$o->id) }}">
+                @csrf
+                <button class="btn dark">Hủy đơn</button>
+              </form>
+              @elseif($o->status == 'Đang giao')
+                <button class="btn">📞 Liên hệ</button>
+              @endif
             </div>
           </div>
         </div>
       @endforeach
     @endforeach
-    {{-- <!-- Đang giao -->
-    <div class="card">
-      <div class="card-head">
-        <div>
-          <div class="shop">Tech Gadgets VN</div>
-          <div class="order-no">#ORD-20240902 · 04/03/2026</div>
-        </div>
-        <div class="badge b-ship">Đang giao hàng</div>
-      </div>
-
-      <div class="item">
-        <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=200&q=80" alt="" />
-        <div class="item-info">
-          <div class="item-name">Đồng Hồ SmartWatch X5</div>
-          <div class="item-var">Màu Đen · Dây Silicon</div>
-          <div class="item-bot">
-            <div class="qty">x1 chiếc</div>
-            <div class="price">1.890.000₫</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="item">
-        <img src="https://images.unsplash.com/photo-1585298723682-7115561c51b7?w=200&q=80" alt="" />
-        <div class="item-info">
-          <div class="item-name">Tai Nghe Bluetooth TWS Pro</div>
-          <div class="item-var">Màu Trắng</div>
-          <div class="item-bot">
-            <div class="qty">x1 chiếc</div>
-            <div class="price"><span class="old">550.000₫</span>450.000₫</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="card-foot">
-        <div class="total"><span>Tổng thanh toán</span>2.340.000₫</div>
-        <div class="btns">
-          <button class="btn">Liên hệ</button>
-          <button class="btn dark">Theo dõi</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Đang xử lý -->
-    <div class="card">
-      <div class="card-head">
-        <div>
-          <div class="shop">Organic Beauty</div>
-          <div class="order-no">#ORD-20240915 · 05/03/2026</div>
-        </div>
-        <div class="badge b-process">Đang xử lý</div>
-      </div>
-
-      <div class="item">
-        <img src="https://images.unsplash.com/photo-1556228578-8c89e6adf883?w=200&q=80" alt="" />
-        <div class="item-info">
-          <div class="item-name">Bộ Dưỡng Da Organic 5 Bước</div>
-          <div class="item-var">Da hỗn hợp · Full size</div>
-          <div class="item-bot">
-            <div class="qty">x1 bộ</div>
-            <div class="price"><span class="old">980.000₫</span>750.000₫</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="card-foot">
-        <div class="total"><span>Tổng thanh toán</span>750.000₫</div>
-        <div class="btns">
-          <button class="btn">Huỷ đơn</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Đã huỷ -->
-    <div class="card">
-      <div class="card-head">
-        <div>
-          <div class="shop">Sách Hay Books</div>
-          <div class="order-no">#ORD-20240820 · 20/02/2026</div>
-        </div>
-        <div class="badge b-cancel">Đã huỷ</div>
-      </div>
-
-      <div class="item" style="opacity:.45">
-        <img src="https://images.unsplash.com/photo-1512820790803-83ca734da794?w=200&q=80" alt="" />
-        <div class="item-info">
-          <div class="item-name">Combo Sách Kỹ Năng Lãnh Đạo</div>
-          <div class="item-var">Bìa mềm · 3 cuốn</div>
-          <div class="item-bot">
-            <div class="qty">x1 combo</div>
-            <div class="price">320.000₫</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="card-foot">
-        <div class="total"><span style="color:#16a34a">Đã hoàn tiền</span>320.000₫</div>
-        <div class="btns">
-          <button class="btn">🔄 Mua lại</button>
-        </div>
-      </div>
-    </div> --}}
 
   </div>
 </body>
-
 </html>

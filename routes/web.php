@@ -39,4 +39,8 @@ Route::controller(SellerController::class)->middleware('auth')->group(function (
     Route::delete('/delete-cart-item/{id}', 'deleteCartItem')->name('cart.delete');
     Route::post('/checkout', 'buy')->name('cart.checkout');
     Route::get('/orders', 'orders')->name('orders');
+    Route::get('/reviews/{id}', 'review')->name('reviews');
+    Route::post('/reviews/{id}', 'postReview')->name('reviews.post');
+    Route::get('/delete-reviews/{id}', 'deleteReview')->name('reviews.destroy');
+    Route::post('/cancel-order/{id}', 'cancelOrder')->name('order.cancel');
 });

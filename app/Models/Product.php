@@ -47,7 +47,7 @@ class Product extends Model
 
     public function reviews()
     {
-        return $this->hasMany(ProductVariant::class, 'product_id');
+        return $this->hasMany(review::class, 'product_id');
     }
 
   public function getPriceAttribute()

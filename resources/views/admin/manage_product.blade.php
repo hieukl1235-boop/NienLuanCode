@@ -1,347 +1,314 @@
 <!DOCTYPE html>
 <html lang="vi">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quản Lý Sản Phẩm - Nhiều Biến Thể</title>
+    <title>Quản Lý Sản Phẩm</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg:           #F2F8F3;
+            --white:        #FFFFFF;
+            --dark:         #162418;
+            --accent:       #2A7A3B;
+            --accent-light: #E4F4E7;
+            --accent-mid:   #C2E3C8;
+            --muted:        #5C7A62;
+            --border:       #D0E8D5;
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: #f5f7fa;
-            color: #333;
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--dark);
+            min-height: 100vh;
         }
 
+        /* ── Header ── */
         .header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            padding: 20px 0;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            background: var(--accent);
+            padding: 0;
+            box-shadow: 0 2px 12px rgba(42,122,59,.25);
         }
-
         .header-content {
             max-width: 1400px;
             margin: 0 auto;
-            padding: 0 20px;
+            padding: 16px 24px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-
         }
-
         .logo {
-            color: white;
-            font-size: 24px;
-            font-weight: bold;
+            font-family: 'Playfair Display', serif;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
 
+        /* ── Container ── */
         .container {
             max-width: 1400px;
-            margin: 30px auto;
-            padding: 0 20px;
+            margin: 32px auto;
+            padding: 0 24px;
         }
 
+        /* ── Page Header ── */
         .page-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 30px;
+            margin-bottom: 24px;
         }
-
         .page-title {
-            font-size: 28px;
-            color: #2c3e50;
-            font-weight: 600;
+            font-family: 'Playfair Display', serif;
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--dark);
         }
-
         .add-btn {
-            padding: 12px 24px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
+            padding: 11px 22px;
+            background: var(--accent);
+            color: var(--white);
             border: none;
-            border-radius: 8px;
-            font-size: 14px;
-            font-weight: 600;
+            border-radius: 10px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13.5px;
+            font-weight: 700;
             cursor: pointer;
-            transition: all 0.3s;
+            transition: all .25s;
+            letter-spacing: .02em;
         }
-
         .add-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            background: #1f5e2c;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(42,122,59,.3);
         }
 
+        /* ── Alert ── */
+        .alert-error {
+            background: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        /* ── Table wrapper ── */
         .product-table {
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            background: var(--white);
+            border-radius: 16px;
+            border: 1px solid var(--border);
             overflow: hidden;
+            box-shadow: 0 4px 20px rgba(42,122,59,.07);
         }
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
+        table { width: 100%; border-collapse: collapse; }
 
-        thead {
-            background: #f8f9fa;
-        }
-
+        thead { background: var(--accent-light); }
         th {
-            padding: 15px;
+            padding: 14px 16px;
             text-align: left;
-            font-weight: 600;
-            color: #2c3e50;
-            font-size: 14px;
-            border-bottom: 2px solid #ecf0f1;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: .07em;
+            text-transform: uppercase;
+            color: var(--muted);
+            border-bottom: 1.5px solid var(--border);
         }
-
         td {
-            padding: 15px;
-            border-bottom: 1px solid #ecf0f1;
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border);
             font-size: 14px;
-            vertical-align: top;
+            vertical-align: middle;
         }
+        tbody tr:last-child td { border-bottom: none; }
 
-        /* STYLE CHO DÒNG SẢN PHẨM CHÍNH */
+        /* ── Product Row ── */
         .product-row {
             cursor: pointer;
-            transition: all 0.3s;
+            transition: background .2s;
         }
-
-        .product-row:hover {
-            background: #f8f9fa;
-        }
-
-        .product-row.expanded {
-            background: #f0f4ff;
-        }
+        .product-row:hover { background: var(--accent-light); }
+        .product-row.expanded { background: #ddf0e2; }
 
         .product-image {
-            width: 60px;
-            height: 60px;
-            border-radius: 8px;
+            width: 52px; height: 52px;
+            border-radius: 10px;
             object-fit: cover;
-            border: 1px solid #ecf0f1;
+            border: 1px solid var(--border);
+            flex-shrink: 0;
         }
-
         .product-name {
             font-weight: 600;
-            color: #2c3e50;
-            margin-bottom: 5px;
+            color: var(--dark);
+            margin-bottom: 3px;
+            font-size: 14px;
         }
-
         .product-category {
             font-size: 12px;
-            color: #7f8c8d;
+            color: var(--muted);
         }
 
-        /* STYLE CHO CÁC BIẾN THỂ */
-        .variants-row {
-            display: none;
-            background: #fafbfc;
+        .expand-icon {
+            display: inline-block;
+            transition: transform .25s;
+            color: var(--muted);
+            font-size: 11px;
+            margin-right: 8px;
+        }
+        .expand-icon.rotated { transform: rotate(90deg); }
+
+        .variant-count {
+            background: var(--accent);
+            color: var(--white);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11.5px;
+            font-weight: 700;
         }
 
-        .variants-row.show {
-            display: table-row;
+        /* ── Badges ── */
+        .badge-no-discount {
+            background: var(--accent-light);
+            color: var(--accent);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .badge-discount {
+            background: #fef2f2;
+            color: #b91c1c;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
         }
 
-        .variants-container {
-            padding: 20px;
+        /* ── Action Buttons ── */
+        .btn-icon {
+            width: 32px; height: 32px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all .2s;
+            font-size: 14px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .btn-edit {
+            background: var(--accent-light);
+            color: var(--accent);
+            border: 1px solid var(--accent-mid);
+        }
+        .btn-edit:hover { background: var(--accent-mid); }
+        .btn-delete {
+            background: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+        }
+        .btn-delete:hover { background: #fecaca; }
+
+        /* ── Variants Row ── */
+        .variants-row { display: none; background: #f6fbf6; }
+        .variants-row.show { display: table-row; }
+
+        .variants-container { padding: 16px 20px 20px; }
+
+        .variant-group { margin-bottom: 14px; }
+
+        .variant-attrs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+        .variant-badge {
+            padding: 4px 12px;
+            background: var(--accent-light);
+            color: var(--accent);
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            border: 1px solid var(--accent-mid);
         }
 
         .variant-item {
             display: grid;
-            grid-template-columns: 200px 120px 120px 120px 100px 100px 100px 80px;
-            gap: 15px;
-            padding: 15px;
-            background: white;
-            border-radius: 8px;
-            margin-bottom: 10px;
-            align-items: center;
-            border: 1px solid #e0e0e0;
-        }
-
-        .variant-item:hover {
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-        }
-
-        .variant-name {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .variant-badge {
-            padding: 4px 10px;
-            background: #e3f2fd;
-            color: #1976d2;
+            grid-template-columns: 200px 130px 130px 140px 130px 90px 90px 80px;
+            gap: 12px;
+            padding: 14px 16px;
+            background: var(--white);
             border-radius: 12px;
-            font-size: 12px;
-            font-weight: 600;
+            border: 1px solid var(--border);
+            align-items: center;
+            transition: box-shadow .2s;
+        }
+        .variant-item:hover {
+            box-shadow: 0 4px 16px rgba(42,122,59,.1);
         }
 
         .variant-sku {
             font-size: 12px;
-            color: #7f8c8d;
+            color: var(--muted);
             font-family: monospace;
+            background: var(--bg);
+            padding: 4px 8px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
         }
 
         .price-box {
             display: flex;
             flex-direction: column;
-            gap: 3px;
+            gap: 2px;
         }
-
         .price-label {
-            font-size: 11px;
-            color: #7f8c8d;
-        }
-
-        .price-value {
+            font-size: 10px;
             font-weight: 600;
-            font-size: 14px;
+            letter-spacing: .05em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+        .price-value { font-weight: 700; font-size: 13.5px; }
+        .price-import { color: #1d6fa4; }
+        .price-original { color: #aaa; text-decoration: line-through; }
+        .price-sell { color: #b91c1c; }
+        .price-discount-tag {
+            font-size: 10.5px;
+            font-weight: 700;
+            color: #b91c1c;
         }
 
-        .price-import {
-            color: #3498db;
-        }
-
-        .price-sell {
-            color: #e74c3c;
-        }
-
-        .profit-box {
-            display: flex;
-            flex-direction: column;
-            gap: 3px;
-        }
-
-        .profit-value {
-            color: #27ae60;
-            font-weight: 600;
-            font-size: 14px;
-        }
-
-        .profit-percent {
-            font-size: 11px;
-            color: #27ae60;
-        }
+        .profit-box { display: flex; flex-direction: column; gap: 2px; }
+        .profit-value { color: var(--accent); font-weight: 700; font-size: 13.5px; }
+        .profit-percent { font-size: 11px; color: var(--accent); }
 
         .stock-badge {
-            padding: 6px 12px;
+            padding: 5px 12px;
             border-radius: 20px;
             font-size: 12px;
             font-weight: 600;
             text-align: center;
         }
+        .stock-in  { background: var(--accent-light); color: var(--accent); }
+        .stock-low { background: #fffbeb; color: #b45309; }
+        .stock-out { background: #fef2f2; color: #b91c1c; }
 
-        .stock-in {
-            background: #d4edda;
-            color: #155724;
-        }
-
-        .stock-low {
-            background: #fff3cd;
-            color: #856404;
-        }
-
-        .stock-out {
-            background: #f8d7da;
-            color: #721c24;
-        }
-
-        .variant-actions {
-            display: flex;
-            gap: 5px;
-            justify-content: center;
-        }
-
-        .btn-icon {
-            width: 28px;
-            height: 28px;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            transition: all 0.3s;
-            font-size: 14px;
-        }
-
-        .btn-edit {
-            background: #e3f2fd;
-            color: #1976d2;
-        }
-
-        .btn-edit:hover {
-            background: #bbdefb;
-        }
-
-        .btn-delete {
-            background: #ffebee;
-            color: #c62828;
-        }
-
-        .btn-delete:hover {
-            background: #ffcdd2;
-        }
-
-        .expand-icon {
-            display: inline-block;
-            transition: transform 0.3s;
-            margin-right: 8px;
-            font-size: 12px;
-        }
-
-        .expand-icon.rotated {
-            transform: rotate(90deg);
-        }
-
-        .variant-count {
-            background: #667eea;
-            color: white;
-            padding: 4px 10px;
-            border-radius: 12px;
-            font-size: 12px;
-            font-weight: 600;
-            margin-left: 10px;
-        }
-
-        .total-summary {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 15px;
-            padding: 15px;
-            background: #f8f9fa;
-            border-radius: 8px;
-            margin-top: 10px;
-        }
-
-        .summary-item {
-            text-align: center;
-        }
-
-        .summary-label {
-            font-size: 11px;
-            color: #7f8c8d;
-            margin-bottom: 5px;
-        }
-
-        .summary-value {
-            font-size: 16px;
-            font-weight: 700;
-            color: #2c3e50;
-        }
+        .variant-actions { display: flex; gap: 6px; justify-content: center; }
 
         @media (max-width: 1200px) {
-            .variant-item {
-                grid-template-columns: 1fr;
-                gap: 10px;
-            }
+            .variant-item { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 768px) {
+            .variant-item { grid-template-columns: 1fr; }
+            th, td { padding: 10px 12px; }
         }
     </style>
 </head>
@@ -357,116 +324,97 @@
         <div class="page-header">
             <h1 class="page-title">Danh Sách Sản Phẩm</h1>
             <form action="{{ route('admin.insert_products') }}" method="get">
-                 <button class="add-btn">➕ Thêm Sản Phẩm</button>
+                <button class="add-btn">➕ Thêm Sản Phẩm</button>
             </form>
-           
         </div>
 
         <div class="product-table">
+            @if(session('error'))
+                <div class="alert-error">{{ session('error') }}</div>
+            @endif
+
             <table>
                 <thead>
                     <tr>
                         <th>Sản phẩm</th>
                         <th>Tổng biến thể</th>
                         <th>Tổng tồn kho</th>
-                        <th>Giá bán (min-max)</th>
+                        <th>Giá bán (min–max)</th>
                         <th>% Giảm giá</th>
                         <th>Thao tác</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach($products as $p)
-
                         <tr class="product-row" onclick="toggleVariants('product{{ $p->id }}')">
                             <td>
-                                <div style="display: flex; align-items: center; gap: 12px;">
+                                <div style="display:flex;align-items:center;gap:12px;">
                                     <span class="expand-icon" id="icon-product{{ $p->id }}">▶</span>
                                     @foreach($p->productImages as $image)
-                                        <img src="{{asset('storage/images/products/' . $image->image_url)}}" alt="Product"
-                                            class="product-image">
+                                        <img src="{{ asset('storage/images/products/' . $image->image_url) }}" alt="Product" class="product-image">
                                     @endforeach
                                     <div>
                                         <div class="product-name">{{ $p->name }}</div>
-                                        <div class="product-category">Danh mục: {{ $p->category->name }}</div>
+                                        <div class="product-category">{{ $p->category->name }}</div>
                                     </div>
                                 </div>
                             </td>
                             <td>
                                 <span class="variant-count">{{ $p->productVariants->count() }} biến thể</span>
                             </td>
-                            @php
-                                $sum = 0;
-                            @endphp
+                            @php $sum = 0; @endphp
                             @foreach($p->productVariants as $variant)
-                                @php
-                                    $sum += $variant->inventory->quantity;
-                                @endphp
+                                @php $sum += $variant->inventory->quantity; @endphp
                             @endforeach
                             <td><strong>{{ $sum }}</strong></td>
-                            @php
-                                $minPrice = 0;
-                                $maxPrice = 0;
-                            @endphp
+
+                            @php $minPrice = 0; $maxPrice = 0; @endphp
                             @foreach($p->productVariants as $variant)
                                 @if($minPrice == 0 || $variant->price->price < $minPrice)
-                                    @php
-                                        $minPrice = $variant->price->price;
-                                    @endphp
+                                    @php $minPrice = $variant->price->price; @endphp
                                 @endif
                                 @if($variant->price->price > $maxPrice)
-                                    @php
-                                        $maxPrice = $variant->price->price;
-                                    @endphp
+                                    @php $maxPrice = $variant->price->price; @endphp
                                 @endif
                             @endforeach
-                            @if ($minPrice == $maxPrice)
-                                <td><strong>{{number_format($minPrice)}}đ</strong></td>
-                            @else
-                                <td><strong>{{number_format($minPrice)}} - {{number_format($maxPrice)}}đ</strong></td>
-                            @endif
-                            @php
-                                $maxDiscount = 0;
-                                $minDiscount = 0;
-                            @endphp
+                            <td>
+                                <strong>
+                                    @if($minPrice == $maxPrice)
+                                        {{ number_format($minPrice) }}đ
+                                    @else
+                                        {{ number_format($minPrice) }} – {{ number_format($maxPrice) }}đ
+                                    @endif
+                                </strong>
+                            </td>
+
+                            @php $maxDiscount = 0; $minDiscount = 0; @endphp
                             @foreach($p->productVariants as $variant)
                                 @if($variant->discount_percent > $maxDiscount)
-                                    @php
-                                        $maxDiscount = $variant->discount_percent;
-                                    @endphp
+                                    @php $maxDiscount = $variant->discount_percent; @endphp
                                 @endif
                                 @if($variant->discount_percent < $minDiscount)
-                                    @php
-                                        $minDiscount = $variant->discount_percent;
-                                    @endphp
+                                    @php $minDiscount = $variant->discount_percent; @endphp
                                 @endif
-
                             @endforeach
                             <td>
                                 @if($maxDiscount == 0 && $minDiscount == 0)
-                                    <span
-                                        style="background: #e8f5e9; color: #2e7d32; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 600;">
-                                        Không giảm giá
-                                    </span>
+                                    <span class="badge-no-discount">Không giảm giá</span>
                                 @else
-                                    <span
-                                        style="background: #fee; color: #c62828; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 600;">
-                                        -{{$minDiscount }} đến -{{ $maxDiscount}}% 🔥
-                                    </span>
+                                    <span class="badge-discount">-{{ $minDiscount }} đến -{{ $maxDiscount }}% 🔥</span>
                                 @endif
                             </td>
+
                             <td>
-                                <div style="display: flex; gap: 8px;">
+                                <div style="display:flex;gap:8px;">
                                     <form action="{{ route('admin.updateProduct', $p->id) }}" method="get">
                                         @csrf
-                                        <button class="btn-icon btn-edit" onclick="event.stopPropagation()" name="id"
-                                            value="{{ $p->id }}">✏️</button>
+                                        <button class="btn-icon btn-edit" onclick="event.stopPropagation()" name="id" value="{{ $p->id }}">✏️</button>
                                     </form>
                                     <form action="{{ route('admin.deleteProduct', $p->id) }}" method="post">
                                         @csrf
                                         @method('delete')
-                                        <button class="btn-icon btn-delete" onclick="event.stopPropagation()">🗑️</button>
+                                        <button class="btn-icon btn-delete" onclick="event.stopPropagation(); return confirm('Bạn có muốn xóa sản phẩm này?')">🗑️</button>
                                     </form>
-
                                 </div>
                             </td>
                         </tr>
@@ -475,67 +423,63 @@
                             <td colspan="6">
                                 <div class="variants-container">
                                     @foreach($p->productVariants as $variant)
-                                        <div style="margin-bottom: 10px;">
-                                            @foreach ($variant->variantAttributes as $attr)
-                                                <span class="variant-badge"> {{ $attr->attributeValue->attribute->name }} -
-                                                    {{ $attr->attributeValue->value }}</span>
-                                            @endforeach
-                                        </div>
-                                        <div class="variant-item">
-                                            <div class="variant-name">
-                                                <span class="variant-sku">SKU: {{ $variant->sku }}</span>
+                                        <div class="variant-group">
+                                            <div class="variant-attrs">
+                                                @foreach($variant->variantAttributes as $attr)
+                                                    <span class="variant-badge">{{ $attr->attributeValue->attribute->name }} – {{ $attr->attributeValue->value }}</span>
+                                                @endforeach
                                             </div>
+                                            <div class="variant-item">
+                                                <div>
+                                                    <span class="variant-sku">SKU: {{ $variant->sku }}</span>
+                                                </div>
 
-                                            <!-- CỘT GIÁ NHẬP MỚI -->
-                                            <div class="price-box">
-                                                <span class="price-label">Giá nhập</span>
-                                                <span
-                                                    class="price-value price-import">{{ number_format($variant->price->cost_price ?? 0) }}</span>
-                                            </div>
+                                                <div class="price-box">
+                                                    <span class="price-label">Giá nhập</span>
+                                                    <span class="price-value price-import">{{ number_format($variant->price->cost_price ?? 0) }}đ</span>
+                                                </div>
 
-                                            <div class="price-box">
-                                                <span class="price-label">Giá gốc</span>
-                                                <span class="price-value"
-                                                    style="text-decoration: line-through; color: #95a5a6;">{{ number_format($variant->price->price) }}</span>
-                                            </div>
-                                            @php
+                                                <div class="price-box">
+                                                    <span class="price-label">Giá gốc</span>
+                                                    <span class="price-value price-original">{{ number_format($variant->price->price) }}đ</span>
+                                                </div>
 
-                                                $discountPercent = $variant->discount->discount_percent ?? 0;
-                                                $originPrice = $variant->price->price;
-                                                $sellPrice = $originPrice - ($originPrice * $discountPercent / 100);
-                                            @endphp
-                                            <div class="price-box">
-                                                <span class="price-label">Giá bán </span>
-                                                <span class="price-value price-sell">{{ number_format($sellPrice) }}</span>
-                                                <span
-                                                    style="color: #e74c3c; font-size: 11px; font-weight: 600;">-{{$discountPercent ?? 0}}%🔥</span>
-                                            </div>
-                                            @php
-                                                $costPrice = $variant->price->cost_price ?? 0;
-                                                $profit = $sellPrice - $costPrice;
+                                                @php
+                                                    $discountPercent = $variant->discount->discount_percent ?? 0;
+                                                    $originPrice = $variant->price->price;
+                                                    $sellPrice = $originPrice - ($originPrice * $discountPercent / 100);
+                                                @endphp
+                                                <div class="price-box">
+                                                    <span class="price-label">Giá bán</span>
+                                                    <span class="price-value price-sell">{{ number_format($sellPrice) }}đ</span>
+                                                    @if($discountPercent > 0)
+                                                        <span class="price-discount-tag">-{{ $discountPercent }}% 🔥</span>
+                                                    @endif
+                                                </div>
 
-                                                $percentProfit = $costPrice > 0
-                                                    ? ($profit * 100 / $costPrice)
-                                                    : 0;
-                                            @endphp
+                                                @php
+                                                    $costPrice = $variant->price->cost_price ?? 0;
+                                                    $profit = $sellPrice - $costPrice;
+                                                    $percentProfit = $costPrice > 0 ? ($profit * 100 / $costPrice) : 0;
+                                                @endphp
+                                                <div class="profit-box">
+                                                    <span class="price-label">Lợi nhuận</span>
+                                                    <span class="profit-value">{{ number_format($profit) }}đ</span>
+                                                    <span class="profit-percent">(+{{ number_format($percentProfit) }}%)</span>
+                                                </div>
 
-                                            <div class="profit-box">
-                                                <span class="price-label">Lợi nhuận</span>
-                                                <span class="profit-value">{{ number_format($profit) }}đ</span>
-                                                <span class="profit-percent">(+{{ number_format($percentProfit) }}%)</span>
-                                            </div>
-                                            <span class="stock-badge stock-in">{{ $variant->inventory->quantity }}</span>
-                                            @if($variant->status == 'active')
-                                                <span class="stock-badge stock-in">Đang bán</span>
-                                            @else
-                                                <span class="stock-badge stock-out">Ngừng bán</span>
-                                            @endif
-                                            <div class="variant-actions">
+                                                <span class="stock-badge stock-in">{{ $variant->inventory->quantity }} cái</span>
 
-                                                <button class="btn-icon btn-edit">✏️</button>
+                                                @if($variant->status == 'active')
+                                                    <span class="stock-badge stock-in">Đang bán</span>
+                                                @else
+                                                    <span class="stock-badge stock-out">Ngừng bán</span>
+                                                @endif
 
-
-                                                <button class="btn-icon btn-delete">🗑️</button>
+                                                <div class="variant-actions">
+                                                    <button class="btn-icon btn-edit">✏️</button>
+                                                    <button class="btn-icon btn-delete" onclick="return confirm('Bạn có muốn xóa sản phẩm này?')">🗑️</button>
+                                                </div>
                                             </div>
                                         </div>
                                     @endforeach
@@ -566,5 +510,4 @@
         }
     </script>
 </body>
-
 </html>

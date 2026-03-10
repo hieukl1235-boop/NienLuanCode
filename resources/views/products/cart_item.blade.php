@@ -1,320 +1,294 @@
 <!DOCTYPE html>
 <html lang="vi">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chọn biến thể sản phẩm</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg:           #F2F8F3;
+            --white:        #FFFFFF;
+            --dark:         #162418;
+            --accent:       #2A7A3B;
+            --accent-light: #E4F4E7;
+            --accent-mid:   #C2E3C8;
+            --muted:        #5C7A62;
+            --border:       #D0E8D5;
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
             min-height: 100vh;
-            padding: 20px;
+            padding: 32px 16px;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
         }
 
         .variant-container {
             max-width: 900px;
-            margin: 0 auto;
-            background: white;
+            width: 100%;
+            background: var(--white);
             border-radius: 20px;
             overflow: hidden;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, .3);
+            border: 1px solid var(--border);
+            box-shadow: 0 16px 56px rgba(42,122,59,.12);
         }
 
         .product-layout {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 0;
         }
 
-        /* Image Section */
+        /* ── Image Section ── */
         .image-section {
-            background: #f8f9fa;
-            padding: 30px;
+            background: var(--bg);
+            padding: 28px;
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: 16px;
+            border-right: 1px solid var(--border);
         }
 
         .main-image {
             width: 100%;
             aspect-ratio: 1;
-            border-radius: 15px;
+            border-radius: 14px;
             overflow: hidden;
-            background: white;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, .1);
+            background: var(--white);
+            border: 1px solid var(--border);
         }
-
         .main-image img {
-            width: 100%;
-            height: 100%;
+            width: 100%; height: 100%;
             object-fit: cover;
-            transition: transform 0.3s ease;
+            transition: transform .35s ease;
         }
-
-        .main-image:hover img {
-            transform: scale(1.05);
-        }
+        .main-image:hover img { transform: scale(1.04); }
 
         .thumbnail-list {
             display: flex;
-            gap: 10px;
+            gap: 8px;
             overflow-x: auto;
-            padding: 5px;
+            padding-bottom: 4px;
+            scrollbar-width: none;
         }
+        .thumbnail-list::-webkit-scrollbar { display: none; }
 
         .thumbnail {
             flex-shrink: 0;
-            width: 80px;
-            height: 80px;
+            width: 68px; height: 68px;
             border-radius: 10px;
             overflow: hidden;
             cursor: pointer;
-            border: 3px solid transparent;
-            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            transition: all .2s;
         }
-
-        .thumbnail:hover {
-            border-color: #667eea;
-        }
-
+        .thumbnail:hover { border-color: var(--accent-mid); }
         .thumbnail.active {
-            border-color: #667eea;
-            box-shadow: 0 0 0 2px white, 0 0 0 4px #667eea;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px var(--white), 0 0 0 4px var(--accent);
         }
+        .thumbnail img { width: 100%; height: 100%; object-fit: cover; }
 
-        .thumbnail img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        /* Info Section */
+        /* ── Info Section ── */
         .info-section {
-            padding: 40px;
+            padding: 36px 32px;
             display: flex;
             flex-direction: column;
         }
 
         .product-info {
-            margin-bottom: 25px;
+            margin-bottom: 24px;
             padding-bottom: 20px;
-            border-bottom: 2px solid #f0f0f0;
+            border-bottom: 1px solid var(--border);
         }
-
         .product-info h2 {
-            font-size: 28px;
-            color: #2c3e50;
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--dark);
             margin-bottom: 10px;
+            line-height: 1.3;
         }
-
         .product-price {
-            font-size: 32px;
-            font-weight: bold;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
+            font-family: 'Playfair Display', serif;
+            font-size: 30px;
+            font-weight: 700;
+            color: var(--accent);
         }
 
+        /* ── Variant Section ── */
         .variant-section {
-            margin-bottom: 25px;
+            margin-bottom: 20px;
         }
-
-        .variant-section>label {
+        .variant-section > label {
             display: block;
+            font-size: 12px;
             font-weight: 600;
-            font-size: 16px;
-            color: #2c3e50;
-            margin-bottom: 12px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 10px;
         }
 
         .variant-options {
             display: flex;
             flex-wrap: wrap;
-            gap: 12px;
+            gap: 10px;
         }
 
-        .variant-option {
-            position: relative;
-        }
+        .variant-option { position: relative; }
+        .variant-option input { display: none; }
 
-        .variant-option input {
-            display: none;
-        }
-
-        /* Variant label với ảnh */
-        .variant-option label {
-            display: block;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        /* Nếu có ảnh trong label */
+        /* Label with image */
+        .variant-option label { display: block; cursor: pointer; transition: all .25s; }
         .variant-option label img {
-            width: 70px;
-            height: 70px;
+            width: 68px; height: 68px;
             object-fit: cover;
             border-radius: 10px;
-            border: 3px solid transparent;
-            transition: all 0.3s ease;
+            border: 2px solid var(--border);
+            transition: all .25s;
+        }
+        .variant-option label:hover img { border-color: var(--accent-mid); }
+        .variant-option input:checked + label img {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px var(--white), 0 0 0 4px var(--accent);
+            transform: scale(1.04);
         }
 
-        .variant-option input:checked+label img {
-            border-color: #667eea;
-            box-shadow: 0 0 0 2px white, 0 0 0 5px #667eea;
-            transform: scale(1.05);
-        }
-
-        .variant-option label:hover img {
-            border-color: #667eea;
-        }
-
-        /* Nếu không có ảnh (text only) */
+        /* Label text only */
         .variant-option label:not(:has(img)) {
-            padding: 10px 20px;
-            border: 2px solid #e0e0e0;
+            padding: 9px 18px;
+            border: 1.5px solid var(--border);
             border-radius: 10px;
+            font-size: 13px;
             font-weight: 500;
-            background: white;
+            background: var(--white);
+            color: var(--dark);
         }
-
-        .variant-option input:checked+label:not(:has(img)) {
-            border-color: #667eea;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
-        }
-
         .variant-option label:not(:has(img)):hover {
-            border-color: #667eea;
+            border-color: var(--accent);
+            color: var(--accent);
+            background: var(--accent-light);
+        }
+        .variant-option input:checked + label:not(:has(img)) {
+            border-color: var(--accent);
+            background: var(--accent);
+            color: var(--white);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(42,122,59,.25);
         }
 
+        /* ── Quantity ── */
         .quantity-box {
             display: inline-flex;
             align-items: center;
-            border: 2px solid #e0e0e0;
+            border: 1.5px solid var(--border);
             border-radius: 10px;
             overflow: hidden;
-            margin-top: 10px;
+            background: var(--white);
+            margin-top: 6px;
         }
-
         .quantity-box button {
-            width: 45px;
-            height: 45px;
+            width: 42px; height: 42px;
             border: none;
-            background: #f8f9fa;
-            font-size: 20px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            color: #2c3e50;
-            font-weight: bold;
-        }
-
-        .quantity-box button:hover {
-            background: #667eea;
-            color: white;
-        }
-
-        .quantity-box input {
-            width: 60px;
-            height: 45px;
-            border: none;
-            text-align: center;
+            background: transparent;
             font-size: 18px;
-            font-weight: 600;
-            color: #2c3e50;
+            cursor: pointer;
+            color: var(--dark);
+            font-family: 'DM Sans', sans-serif;
+            transition: background .2s;
         }
+        .quantity-box button:hover { background: var(--accent-light); color: var(--accent); }
+        .quantity-box input {
+            width: 56px; height: 42px;
+            border: none;
+            border-left: 1.5px solid var(--border);
+            border-right: 1.5px solid var(--border);
+            text-align: center;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--dark);
+            background: var(--white);
+            outline: none;
+            -moz-appearance: textfield;
+        }
+        .quantity-box input::-webkit-outer-spin-button,
+        .quantity-box input::-webkit-inner-spin-button { -webkit-appearance: none; }
 
+        /* ── Footer Buttons ── */
         .footer {
             display: flex;
-            gap: 15px;
+            gap: 12px;
             margin-top: auto;
+            padding-top: 24px;
         }
-
         .footer button {
             flex: 1;
-            padding: 15px;
+            padding: 14px;
             border: none;
             border-radius: 12px;
             cursor: pointer;
-            font-size: 16px;
-            font-weight: 600;
-            transition: all 0.3s ease;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            transition: all .25s;
+            letter-spacing: .02em;
         }
-
         .btn-cancel {
-            background: #f8f9fa;
-            color: #2c3e50;
-            border: 2px solid #e0e0e0;
+            background: var(--white);
+            color: var(--muted);
+            border: 1.5px solid var(--border) !important;
+            border: none;
         }
-
         .btn-cancel:hover {
-            background: #e9ecef;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, .1);
+            background: var(--accent-light);
+            border-color: var(--accent) !important;
+            color: var(--accent);
         }
-
         .btn-add {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
+            background: var(--accent);
+            color: var(--white);
         }
-
         .btn-add:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+            background: #1f5e2c;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 24px rgba(42,122,59,.3);
         }
 
-        /* Responsive */
-        @media (max-width: 768px) {
-            .product-layout {
-                grid-template-columns: 1fr;
-            }
-
-            .image-section {
-                padding: 20px;
-            }
-
-            .info-section {
-                padding: 25px;
-            }
+        /* ── Responsive ── */
+        @media (max-width: 680px) {
+            .product-layout { grid-template-columns: 1fr; }
+            .image-section { border-right: none; border-bottom: 1px solid var(--border); }
+            .info-section { padding: 24px 20px; }
         }
     </style>
 </head>
 
 <body>
-
     <div class="variant-container">
-
-
         <div class="product-layout">
+
             <!-- Image Section -->
             <div class="image-section">
                 @foreach($products->productImages as $img)
                     <div class="main-image">
-                        <img id="mainImage" src="{{ url('/images/' . $img->image_url) }}" alt="{{ $products->name }}">
+                        <img id="mainImage" src="{{ asset('storage/images/products/' . $img->image_url) }}" alt="{{ $products->name }}">
                     </div>
                 @endforeach
                 <div class="thumbnail-list">
-                    <!-- Thumbnail cho ảnh chính -->
-                    <div class="thumbnail active"
-                        onclick="changeMainImage(this, '{{ url('/images/' . $img->image_url) }}')">
-                        <img src="{{ url('/images/' . $img->image_url) }}" alt="Ảnh chính">
+                    <div class="thumbnail active" onclick="changeMainImage(this, '{{ asset('storage/images/variants/' . $img->image_url) }}')">
+                        <img src="{{ asset('storage/images/products     /' . $img->image_url) }}" alt="Ảnh chính">
                     </div>
-                    <!-- Thumbnail cho các biến thể có ảnh -->
                     @foreach($products->productVariants as $variant)
                         @foreach($variant->variantImages as $vi)
-
-                            <div class="thumbnail" onclick="changeMainImage(this, '{{ url('/images/' . $vi->image_url) }}')">
-                                <img src="{{ url('/images/' . $vi->image_url) }}" alt="Biến thể">
+                            <div class="thumbnail" onclick="changeMainImage(this, '{{ asset('storage/images/variants/' . $vi->image_url) }}')">
+                                <img src="{{ asset('storage/images/variants/' . $vi->image_url) }}" alt="Biến thể">
                             </div>
                         @endforeach
                     @endforeach
@@ -331,34 +305,43 @@
                         <p class="product-price">{{ number_format($products->price->final) }}đ</p>
                     </div>
 
-                    @foreach($products->productVariants as $variant)
-                        @foreach($variant->variantAttributes as $v)
-                            <div class="variant-section">
-                                {{-- <label>{{ $v->attributeValue->attribute->name }}</label> --}}
-                                <div class="variant-options">
-                                    <div class="variant-option">
-                                        <input type="radio" name="variant_id" value="{{ $variant->id }}"
-                                            id="var-{{ $variant->id }}" data-price="{{ $variant->getPriceVarAttribute()  }}"
-                                            data-image="{{ $variant->image ?? '' }}" required>
-                                        <label for="var-{{ $variant->id }}" onclick="updateVariant(this)">
-                                            @if($variant->variantImages->count() > 0)   
-                                                @foreach($variant->variantImages as $vi)
-                                                    @if($vi->image_url)
-                                                        <img src="{{ url('/images/' . $vi->image_url) }}"
-                                                            alt="{{ $v->attributeValue->value }}">
-                                                    @endif
-                                                @endforeach
-                                            @else
-                                                <span>{{ $v->attributeValue->attribute->name }}:
-                                                    {{ $v->attributeValue->value }}</span>
-                                            @endif
+                   @foreach($products->productVariants as $variant)
+<div class="variant-section">
+    <div class="variant-options">
+        <div class="variant-option">
 
-                                        </label>
-                                    </div>
-                                </div>
-                            </div>
-                        @endforeach
+            <input type="radio"
+                name="variant_id"
+                value="{{ $variant->id }}"
+                id="var-{{ $variant->id }}"
+                data-price="{{ $variant->getPriceVarAttribute() }}"
+                data-image="{{ $variant->image ?? '' }}"
+                required>
+
+            <label for="var-{{ $variant->id }}" onclick="updateVariant(this)">
+
+                {{-- nếu có ảnh --}}
+                @if($variant->variantImages->count() > 0)
+                    @foreach($variant->variantImages as $vi)
+                        @if($vi->image_url)
+                            <img src="{{ asset('storage/images/variants/' . $vi->image_url) }}" alt="">
+                        @endif
                     @endforeach
+                @endif
+
+                {{-- hiển thị tất cả attribute của variant --}}
+                <span>
+                    {{ $variant->variantAttributes
+                        ->pluck('attributeValue.value')
+                        ->implode(' - ') }}
+                </span>
+
+            </label>
+
+        </div>
+    </div>
+</div>
+@endforeach
 
                     <div class="variant-section">
                         <label>Số lượng</label>
@@ -371,56 +354,38 @@
 
                     <div class="footer">
                         <button type="reset" class="btn-cancel">Hủy</button>
-                        <button type="submit" class="btn-add">Thêm vào giỏ</button>
+                        <button type="submit" class="btn-add">🛒 Thêm vào giỏ</button>
                     </div>
                 </form>
             </div>
 
         </div>
-
-
     </div>
 
     <script>
-        // Thay đổi ảnh chính khi click thumbnail
         function changeMainImage(thumbnail, imageUrl) {
             document.getElementById('mainImage').src = imageUrl;
-
-            // Update active thumbnail
             document.querySelectorAll('.thumbnail').forEach(t => t.classList.remove('active'));
             thumbnail.classList.add('active');
         }
 
-        // Cập nhật khi chọn biến thể
         function updateVariant(label) {
             const input = label.previousElementSibling;
             const imageUrl = input.dataset.image;
             const price = input.dataset.price;
-
-            // Update main image nếu có
-            if (imageUrl) {
-                document.getElementById('mainImage').src = imageUrl;
-            }
-
-            // Update price
+            if (imageUrl) document.getElementById('mainImage').src = imageUrl;
             const priceBox = document.querySelector('.product-price');
-            if (price && priceBox) {
-                priceBox.innerText = Number(price).toLocaleString() + 'đ';
-            }
+            if (price && priceBox) priceBox.innerText = Number(price).toLocaleString() + 'đ';
         }
 
-        // Thay đổi giá khi chọn radio
         document.querySelectorAll('input[type="radio"]').forEach(radio => {
             radio.addEventListener('change', function () {
                 const price = this.dataset.price;
                 const priceBox = document.querySelector('.product-price');
-                if (price && priceBox) {
-                    priceBox.innerText = Number(price).toLocaleString() + 'đ';
-                }
+                if (price && priceBox) priceBox.innerText = Number(price).toLocaleString() + 'đ';
             });
         });
 
-        // Thay đổi số lượng
         function changeQty(step) {
             const input = document.getElementById('qty');
             let val = parseInt(input.value) + step;
@@ -428,7 +393,5 @@
             input.value = val;
         }
     </script>
-
 </body>
-
 </html>

@@ -35,18 +35,35 @@ class UserController extends Controller
     {
         return view('users.login');
     }
-    public function loginpost(LoginRequest $request)
-    {
-        $login = $request->only('email', 'password');
-        if(Auth::attempt($login))
-        {
-            $request->session()->regenerate();
-            return redirect()->route('home')->with('success', 'Đăng nhập thành công!');
-        }
+   public function loginpost(LoginRequest $request)
+{
+    $login = $request->only('email', 'password');
+
+    if (!Auth::attempt($login)) {
         return back()->withErrors([
             'email' => 'Thông tin đăng nhập không chính xác.',
         ]);
     }
+
+    $user = Auth::user();
+
+    // kiểm tra tài khoản bị khóa
+    if ($user->status === 0) {
+        Auth::logout();
+        return back()->withErrors([
+            'email' => 'Tài khoản của bạn đã bị khóa.',
+        ]);
+    }
+
+    $request->session()->regenerate();
+
+    // phân quyền
+    if ($user->role === 'admin') {
+        return redirect()->route('admin.index')->with('success', 'Đăng nhập thành công!');
+    }
+
+    return redirect()->route('home')->with('success', 'Đăng nhập thành công!');
+}
     public function logout(Request $request)
     {
         Auth::logout();
@@ -102,5 +119,6 @@ class UserController extends Controller
         DB::table('users')->where('id', Auth::id())->update([
             'name' => $request->input('name'),
         ]);
+        return redirect()->route('user.profile')->with('success', 'Cập nhật thông tin cá nhân thành công!');
     }
 }

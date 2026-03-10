@@ -3,522 +3,400 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard - Văn Phòng Phẩm</title>
+    <title>Admin Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg:           #F2F8F3;
+            --white:        #FFFFFF;
+            --dark:         #162418;
+            --accent:       #2A7A3B;
+            --accent-light: #E4F4E7;
+            --accent-mid:   #C2E3C8;
+            --muted:        #5C7A62;
+            --border:       #D0E8D5;
+            --sidebar-bg:   #162418;
+            --sidebar-text: rgba(255,255,255,.65);
+            --sidebar-hover:#1f5e2c;
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: #f5f7fa;
-            color: #333;
-        }
-
-        .container {
-            display: flex;
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--dark);
             min-height: 100vh;
+            display: flex;
         }
 
+        /* ── Sidebar ── */
         .sidebar {
             width: 260px;
-            background: linear-gradient(180deg, #2c3e50 0%, #34495e 100%);
-            color: white;
-            padding: 20px 0;
-            position: fixed;
+            min-height: 100vh;
+            background: var(--sidebar-bg);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            position: sticky;
+            top: 0;
             height: 100vh;
             overflow-y: auto;
         }
 
-        .logo {
-            padding: 0 20px 30px;
-            border-bottom: 1px solid rgba(255,255,255,0.1);
-            margin-bottom: 20px;
+        .sidebar-logo {
+            padding: 28px 24px 20px;
+            border-bottom: 1px solid rgba(255,255,255,.08);
+        }
+        .sidebar-logo h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 19px;
+            font-weight: 700;
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .sidebar-logo p {
+            font-size: 11px;
+            color: var(--accent-mid);
+            margin-top: 4px;
+            letter-spacing: .05em;
+            text-transform: uppercase;
         }
 
-        .logo h2 {
-            font-size: 22px;
-            font-weight: 600;
+        /* ── Nav ── */
+        .sidebar-nav {
+            padding: 16px 12px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
         }
 
-        .logo p {
-            font-size: 12px;
-            color: #95a5a6;
-            margin-top: 5px;
+        .nav-section-label {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,.25);
+            padding: 12px 12px 6px;
         }
 
-        .menu-item {
-            padding: 15px 20px;
-            cursor: pointer;
-            transition: all 0.3s;
+        .nav-item {
             display: flex;
             align-items: center;
             gap: 12px;
-            border-left: 3px solid transparent;
+            padding: 11px 14px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--sidebar-text);
+            transition: all .2s;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            width: 100%;
+            text-align: left;
+            font-family: 'DM Sans', sans-serif;
+        }
+        .nav-item:hover {
+            background: var(--sidebar-hover);
+            color: var(--white);
+        }
+        .nav-item.active {
+            background: var(--accent);
+            color: var(--white);
+        }
+        .nav-item .nav-icon {
+            font-size: 17px;
+            flex-shrink: 0;
+            width: 22px;
+            text-align: center;
+        }
+        .nav-item .nav-badge {
+            margin-left: auto;
+            background: var(--accent);
+            color: var(--white);
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 10px;
+        }
+        .nav-item.active .nav-badge {
+            background: rgba(255,255,255,.25);
         }
 
-        .menu-item:hover {
-            background: rgba(255,255,255,0.1);
-            border-left-color: #3498db;
+        /* ── Divider ── */
+        .sidebar-divider {
+            height: 1px;
+            background: rgba(255,255,255,.08);
+            margin: 8px 12px;
         }
 
-        .menu-item.active {
-            background: rgba(52, 152, 219, 0.2);
-            border-left-color: #3498db;
+        /* ── Logout ── */
+        .sidebar-footer {
+            padding: 12px;
+            border-top: 1px solid rgba(255,255,255,.08);
+        }
+        .btn-logout {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 14px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            color: rgba(255,255,255,.5);
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            width: 100%;
+            font-family: 'DM Sans', sans-serif;
+            transition: all .2s;
+        }
+        .btn-logout:hover {
+            background: rgba(192,57,43,.2);
+            color: #f87171;
         }
 
-        .menu-icon {
-            width: 20px;
-            height: 20px;
-            display: inline-block;
-        }
-
-        .main-content {
+        /* ── Main Content ── */
+        .main {
             flex: 1;
-            margin-left: 260px;
-            padding: 0;
+            display: flex;
+            flex-direction: column;
         }
 
-        .header {
-            background: white;
-            padding: 20px 30px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        /* ── Top Bar ── */
+        .topbar {
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            padding: 14px 28px;
             display: flex;
+            align-items: center;
             justify-content: space-between;
-            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 50;
         }
-
-        .header h1 {
-            font-size: 24px;
-            color: #2c3e50;
+        .topbar-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--dark);
         }
-
-        .user-info {
+        .topbar-right {
             display: flex;
             align-items: center;
-            gap: 15px;
+            gap: 10px;
         }
-
-        .user-avatar {
-            width: 40px;
-            height: 40px;
+        .notif-btn {
+            position: relative;
+            width: 38px; height: 38px;
+            border-radius: 10px;
+            border: 1.5px solid var(--border);
+            background: var(--white);
+            font-size: 17px;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: all .2s;
+        }
+        .notif-btn:hover {
+            background: var(--accent-light);
+            border-color: var(--accent);
+        }
+        .notif-dot {
+            position: absolute;
+            top: 6px; right: 6px;
+            width: 8px; height: 8px;
+            background: #ef4444;
             border-radius: 50%;
-            background: linear-gradient(135deg, #3498db, #2ecc71);
+            border: 2px solid var(--white);
+        }
+        .admin-chip {
             display: flex;
             align-items: center;
-            justify-content: center;
-            color: white;
+            gap: 8px;
+            padding: 7px 14px;
+            background: var(--accent-light);
+            border: 1.5px solid var(--accent-mid);
+            border-radius: 10px;
+            font-size: 13px;
             font-weight: 600;
+            color: var(--accent);
         }
 
+        /* ── Dashboard Content ── */
         .content {
-            padding: 30px;
+            padding: 32px 28px;
+            flex: 1;
         }
 
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 20px;
-            margin-bottom: 30px;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 32px;
         }
-
         .stat-card {
-            background: white;
-            padding: 25px;
-            border-radius: 12px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-            transition: transform 0.3s;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            transition: box-shadow .2s;
         }
-
         .stat-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+            box-shadow: 0 6px 24px rgba(42,122,59,.1);
         }
-
-        .stat-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 15px;
-        }
-
-        .stat-title {
-            font-size: 14px;
-            color: #7f8c8d;
-            font-weight: 500;
-        }
-
         .stat-icon {
-            width: 45px;
-            height: 45px;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 20px;
-        }
-
-        .stat-icon.blue {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-        }
-
-        .stat-icon.green {
-            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
-            color: white;
-        }
-
-        .stat-icon.orange {
-            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
-            color: white;
-        }
-
-        .stat-icon.red {
-            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
-            color: white;
-        }
-
-        .stat-value {
-            font-size: 28px;
-            font-weight: 700;
-            color: #2c3e50;
-            margin-bottom: 5px;
-        }
-
-        .stat-change {
-            font-size: 13px;
-            color: #27ae60;
-        }
-
-        .stat-change.negative {
-            color: #e74c3c;
-        }
-
-        .chart-container {
-            display: grid;
-            grid-template-columns: 2fr 1fr;
-            gap: 20px;
-            margin-bottom: 30px;
-        }
-
-        .chart-card {
-            background: white;
-            padding: 25px;
+            font-size: 26px;
+            width: 48px; height: 48px;
+            background: var(--accent-light);
             border-radius: 12px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 4px;
         }
-
-        .chart-card h3 {
-            font-size: 18px;
-            color: #2c3e50;
-            margin-bottom: 20px;
-        }
-
-        .chart-placeholder {
-            height: 250px;
-            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #7f8c8d;
-        }
-
-        .table-container {
-            background: white;
-            padding: 25px;
-            border-radius: 12px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-        }
-
-        .table-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-        }
-
-        .table-header h3 {
-            font-size: 18px;
-            color: #2c3e50;
-        }
-
-        .btn {
-            padding: 10px 20px;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 14px;
-            transition: all 0.3s;
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, #3498db, #2980b9);
-            color: white;
-        }
-
-        .btn-primary:hover {
-            background: linear-gradient(135deg, #2980b9, #2471a3);
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        thead {
-            background: #f8f9fa;
-        }
-
-        th {
-            padding: 15px;
-            text-align: left;
-            font-weight: 600;
-            color: #2c3e50;
-            font-size: 14px;
-        }
-
-        td {
-            padding: 15px;
-            border-bottom: 1px solid #ecf0f1;
-            font-size: 14px;
-        }
-
-        tr:hover {
-            background: #f8f9fa;
-        }
-
-        .status {
-            padding: 5px 12px;
-            border-radius: 20px;
+        .stat-label {
             font-size: 12px;
-            font-weight: 500;
+            font-weight: 600;
+            letter-spacing: .05em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+        .stat-value {
+            font-family: 'Playfair Display', serif;
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--dark);
         }
 
-        .status.completed {
-            background: #d5f4e6;
-            color: #27ae60;
+        .welcome-card {
+            background: linear-gradient(135deg, #1a5c28 0%, #2A7A3B 60%, #3a9e50 100%);
+            border-radius: 16px;
+            padding: 28px 32px;
+            color: var(--white);
+            margin-bottom: 28px;
         }
-
-        .status.pending {
-            background: #fff3cd;
-            color: #f39c12;
+        .welcome-card h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 6px;
         }
-
-        .status.cancelled {
-            background: #f8d7da;
-            color: #e74c3c;
-        }
-
-        @media (max-width: 968px) {
-            .sidebar {
-                width: 70px;
-            }
-
-            .sidebar .logo p,
-            .menu-item span {
-                display: none;
-            }
-
-            .main-content {
-                margin-left: 70px;
-            }
-
-            .chart-container {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        @media (max-width: 768px) {
-            .stats-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .user-info span {
-                display: none;
-            }
+        .welcome-card p {
+            font-size: 14px;
+            color: rgba(255,255,255,.75);
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <aside class="sidebar">
-            <div class="logo">
-                <h2>📚 VPP Store</h2>
-                <p>Quản Lý Hệ Thống</p>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <h1>📚 HuuHieu</h1>
+            <p>Bảng điều khiển</p>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-section-label">Quản lý</div>
+
+            <a href="{{ route('admin.manage_products') }}" class="nav-item active">
+                <span class="nav-icon">📦</span>
+                Quản lý sản phẩm
+            </a>
+            <a href="{{ route('admin.manage_category') }}" class="nav-item">
+                <span class="nav-icon">🗂️</span>
+                Quản lý danh mục
+            </a>
+            <a href="#" class="nav-item">
+                <span class="nav-icon">🛒</span>
+                Quản lý đơn hàng
+                <span class="nav-badge">12</span>
+            </a>
+            <a href="#" class="nav-item">
+                <span class="nav-icon">👥</span>
+                Quản lý người dùng
+            </a>
+
+            <div class="nav-section-label">Nội dung</div>
+
+            <a href="#" class="nav-item">
+                <span class="nav-icon">🏷️</span>
+                Quản lý khuyến mãi
+            </a>
+            <a href="#" class="nav-item">
+                <span class="nav-icon">⭐</span>
+                Quản lý đánh giá
+                <span class="nav-badge">5</span>
+            </a>
+
+            <div class="nav-section-label">Báo cáo</div>
+
+            <a href="#" class="nav-item">
+                <span class="nav-icon">📊</span>
+                Thống kê
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <form method="POST" action="{{ route('user.logout') }}" novalidate>
+                @csrf
+                <button class="btn-logout">
+                    <span>🚪</span>
+                    Đăng xuất
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-title">Tổng quan</div>
+            <div class="topbar-right">
+                <button class="notif-btn">
+                    🔔
+                    <span class="notif-dot"></span>
+                </button>
+                <div class="admin-chip">👤 Admin</div>
             </div>
-            <nav>
-                <div class="menu-item active">
-                    <span class="menu-icon">📊</span>
-                    <span>Tổng Quan</span>
-                </div>
-                <div class="menu-item">
-                    <span class="menu-icon">📦</span>
-                    <span>Sản Phẩm</span>
-                </div>
-                <div class="menu-item">
-                    <span class="menu-icon">🛒</span>
-                    <span>Đơn Hàng</span>
-                </div>
-                <div class="menu-item">
-                    <span class="menu-icon">👥</span>
-                    <span>Khách Hàng</span>
-                </div>
-                <div class="menu-item">
-                    <span class="menu-icon">📈</span>
-                    <span>Báo Cáo</span>
-                </div>
-                <div class="menu-item">
-                    <span class="menu-icon">💰</span>
-                    <span>Tài Chính</span>
-                </div>
-                <div class="menu-item">
-                    <span class="menu-icon">⚙️</span>
-                    <span>Cài Đặt</span>
-                </div>
-            </nav>
-        </aside>
+        </div>
 
-        <main class="main-content">
-            <header class="header">
-                <h1>Tổng Quan</h1>
-                <div class="user-info">
-                    <span>Xin chào, <strong>Admin</strong></span>
-                    <div class="user-avatar">A</div>
+        <div class="content">
+            <div class="welcome-card">
+                <h2>Chào mừng trở lại! 👋</h2>
+                <p>Đây là bảng điều khiển quản trị HuuHieu Shop</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">📦</div>
+                    <div class="stat-label">Sản phẩm</div>
+                    <div class="stat-value">—</div>
                 </div>
-            </header>
-
-            <div class="content">
-                <div class="stats-grid">
-                    <div class="stat-card">
-                        <div class="stat-header">
-                            <div>
-                                <div class="stat-title">Tổng Doanh Thu</div>
-                                <div class="stat-value">125,450,000₫</div>
-                                <div class="stat-change">↑ 12.5% so với tháng trước</div>
-                            </div>
-                            <div class="stat-icon blue">💰</div>
-                        </div>
-                    </div>
-
-                    <div class="stat-card">
-                        <div class="stat-header">
-                            <div>
-                                <div class="stat-title">Đơn Hàng</div>
-                                <div class="stat-value">1,248</div>
-                                <div class="stat-change">↑ 8.2% so với tháng trước</div>
-                            </div>
-                            <div class="stat-icon green">🛒</div>
-                        </div>
-                    </div>
-
-                    <div class="stat-card">
-                        <div class="stat-header">
-                            <div>
-                                <div class="stat-title">Sản Phẩm</div>
-                                <div class="stat-value">856</div>
-                                <div class="stat-change">↑ 15 sản phẩm mới</div>
-                            </div>
-                            <div class="stat-icon orange">📦</div>
-                        </div>
-                    </div>
-
-                    <div class="stat-card">
-                        <div class="stat-header">
-                            <div>
-                                <div class="stat-title">Khách Hàng</div>
-                                <div class="stat-value">3,421</div>
-                                <div class="stat-change">↑ 23.1% so với tháng trước</div>
-                            </div>
-                            <div class="stat-icon red">👥</div>
-                        </div>
-                    </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🛒</div>
+                    <div class="stat-label">Đơn hàng</div>
+                    <div class="stat-value">—</div>
                 </div>
-
-                <div class="chart-container">
-                    <div class="chart-card">
-                        <h3>Doanh Thu Theo Tháng</h3>
-                        <div class="chart-placeholder">Biểu đồ doanh thu</div>
-                    </div>
-                    <div class="chart-card">
-                        <h3>Sản Phẩm Bán Chạy</h3>
-                        <div class="chart-placeholder">Top sản phẩm</div>
-                    </div>
+                <div class="stat-card">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-label">Người dùng</div>
+                    <div class="stat-value">—</div>
                 </div>
-
-                <div class="table-container">
-                    <div class="table-header">
-                        <h3>Đơn Hàng Gần Đây</h3>
-                        <button class="btn btn-primary">Xem Tất Cả</button>
-                    </div>
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Mã ĐH</th>
-                                <th>Khách Hàng</th>
-                                <th>Sản Phẩm</th>
-                                <th>Tổng Tiền</th>
-                                <th>Trạng Thái</th>
-                                <th>Ngày Đặt</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>#DH001</td>
-                                <td>Nguyễn Văn A</td>
-                                <td>Bút bi, Vở viết</td>
-                                <td>150,000₫</td>
-                                <td><span class="status completed">Hoàn Thành</span></td>
-                                <td>15/01/2026</td>
-                            </tr>
-                            <tr>
-                                <td>#DH002</td>
-                                <td>Trần Thị B</td>
-                                <td>Giấy A4, Bìa hồ sơ</td>
-                                <td>320,000₫</td>
-                                <td><span class="status pending">Đang Xử Lý</span></td>
-                                <td>15/01/2026</td>
-                            </tr>
-                            <tr>
-                                <td>#DH003</td>
-                                <td>Lê Văn C</td>
-                                <td>Bút chì, Tẩy</td>
-                                <td>85,000₫</td>
-                                <td><span class="status completed">Hoàn Thành</span></td>
-                                <td>14/01/2026</td>
-                            </tr>
-                            <tr>
-                                <td>#DH004</td>
-                                <td>Phạm Thị D</td>
-                                <td>Sổ tay, Bút máy</td>
-                                <td>450,000₫</td>
-                                <td><span class="status cancelled">Đã Hủy</span></td>
-                                <td>14/01/2026</td>
-                            </tr>
-                            <tr>
-                                <td>#DH005</td>
-                                <td>Hoàng Văn E</td>
-                                <td>Kéo, Dao rọc giấy</td>
-                                <td>180,000₫</td>
-                                <td><span class="status pending">Đang Xử Lý</span></td>
-                                <td>13/01/2026</td>
-                            </tr>
-                        </tbody>
-                    </table>
+                <div class="stat-card">
+                    <div class="stat-icon">💰</div>
+                    <div class="stat-label">Doanh thu</div>
+                    <div class="stat-value">—</div>
                 </div>
             </div>
-        </main>
+        </div>
     </div>
 
-    <script>
-        document.querySelectorAll('.menu-item').forEach(item => {
-            item.addEventListener('click', function() {
-                document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
-                this.classList.add('active');
-            });
-        });
-    </script>
 </body>
 </html>

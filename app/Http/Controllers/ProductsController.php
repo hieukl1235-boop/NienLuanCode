@@ -35,10 +35,11 @@ class ProductsController extends Controller
       'productVariants.variantImages',
       'productVariants.variantAttributes.attributeValue.Attribute',
     ])->findOrFail(id: $id);
+    $reviews = $p->reviews()->with('user')->get();  
     $attributeNames = $p->ProductVariants
       ->flatMap(fn($v) => $v->variantAttributes)   // gộp tất cả variantAttributes
       ->map(fn($va) => $va->attributeValue->attribute->name) // lấy tên thuộc tính
       ->unique(); // loại trùng
-    return view('products.product_detail', compact('p', 'attributeNames'));
+    return view('products.product_detail', compact('p', 'attributeNames', 'reviews'));
   }
 }

@@ -17,6 +17,8 @@ use App\Models\inventory;
 use App\Models\Address;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use App\Models\review;
+use App\Http\Requests\ReviewRequest;
 class SellerController extends Controller 
 {
     public function index()
@@ -175,5 +177,45 @@ class SellerController extends Controller
         $orders = Order::where('user_id', Auth::id())->with('orderItems.variant.product.productImages',
         'orderItems.variant.inventory','orderItems.variant.variantAttributes.attributeValue','orderItems.variant.discount')->get();
         return view('products.order', compact('orders'));
+    }
+
+    // đánh giá sản phẩm đã mua
+    public function review($id){
+        $orders = Order::where('user_id', Auth::id())->with('orderItems.variant.product')->get();
+        return view('products.review', compact('orders','id'));
+    }
+
+    public function postReview(ReviewRequest $request, $id){
+        $user_id = Auth::id();
+        $product_id = $id;
+        $rating = $request->input('rating');
+        $comment = $request->input('review');
+        review::insert([
+            'user_id' => $user_id,
+            'product_id' => $product_id,
+            'rating' => $rating,
+            'comment' => $comment,
+        ]);
+        return redirect()->back()->with('success', 'Đánh giá sản phẩm thành công');
+
+    }
+
+    // xóa đánh giá 
+    public function deleteReview($id){
+        $review = review::where('id', $id)->where('user_id', Auth::id())->firstOrFail();
+        $review->delete();
+        return redirect()->back()->with('success', 'Xóa đánh giá thành công');
+    }
+
+    // hủy đơn hàng 
+    public function cancelOrder($id){
+        $order = Order::where('id', $id)->where('user_id', Auth::id())->firstOrFail();
+        if($order->status != 'Chờ xác nhận'){
+            return redirect()->back()->with('error', 'Không thể hủy đơn hàng đã được xác nhận');
+        }
+        $order->update([
+            'status' => 'Đã hủy',
+        ]);
+        return redirect()->back()->with('success', 'Hủy đơn hàng thành công');
     }
 }

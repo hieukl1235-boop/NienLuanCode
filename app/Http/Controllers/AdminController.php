@@ -21,6 +21,15 @@ use Illuminate\Support\Facades\Storage;
 use App\Models\OrderItem;
 use App\Models\ProductVariant;
 use App\Models\VariantImage;
+use App\Models\VariantAttribute;
+use App\Http\Requests\InsertCateRequest;
+use App\Models\Order;
+use App\Http\Requests\AdminInsertUserRequest;
+use App\Http\Requests\ChangeRoleRequest;
+use function Symfony\Component\String\u;
+
+use App\Models\User;
+use Illuminate\Support\Facades\Hash;
 
 class AdminController extends Controller
 {
@@ -394,6 +403,10 @@ class AdminController extends Controller
     {
         $product = Product::findOrFail($id);
         foreach ($product->productVariants as $p) { // xóa số lượng
+            $orders = OrderItem::where('variant_id', $p->id)->count();
+            if ($orders > 0) {
+                return back()->with('error', 'Sản phẩm đã được bán, không thể xóa');
+            }
             $p->inventory()->delete();
             // xóa giá
             $p->price()->delete();
@@ -420,5 +433,149 @@ class AdminController extends Controller
             $img->delete();
         }
         $product->delete();
+        return redirect()->back();
+    }
+
+    // lay danh sach san pham 
+    public function getProductsByCategory()
+    {
+        $category = Category::all();
+        return view('admin.manageCategory', compact('category'));
+    }
+
+    // thêm danh mục mới 
+    public function addCategory(InsertCateRequest $request)
+    {
+        Category::create([
+            'name' => $request->name,
+        ]);
+
+        return redirect()->route('admin.manage_category')->with('success', 'Thêm danh mục thành công');
+    }
+    // xóa danh mục
+    public function deleteCategory($id)
+    {
+        $category = Category::findOrFail($id);
+        $products = $category->products()->count();
+        if ($products > 0) {
+            return back()->with('error', 'Danh mục đã có sản phẩm, không thể xóa');
+        }
+        $category->delete();
+        return redirect()->back()->with('success', 'Xóa danh mục thành công');
+    }
+    // hiển thị form thêm danh mục
+    public function insertCategory()
+    {
+        return view('admin.formInsertCate');
+    }
+    // hiển thị form cập nhật danh mục
+    public function updateCategory($id)
+    {
+        $category = Category::findOrFail($id);
+        return view('admin.form-ud-cate', compact('category'));
+    }
+    // cap nhật danh mục
+    public function postUpdateCategory(InsertCateRequest $request, $id)
+    {
+        $category = Category::findOrFail($id);
+        $category->update([
+            'name' => $request->name,
+        ]);
+        return redirect()->route('admin.manage_category')->with('success', 'Cập nhật danh mục thành công');
+    }
+    // xoa danh muc
+    public function deleteCate($id)
+    {
+        $category = Category::findOrFail($id);
+        $products = $category->products()->count();
+        if ($products > 0) {
+            return back()->with('error', 'Danh mục đã có sản phẩm, không thể xóa');
+        }
+        $category->delete();
+        return redirect()->route('admin.manage_category')->with('success', 'Xóa danh mục thành công');
+    }
+    // quản lí đơn hàng 
+    public function manageOrders()
+    {
+        $orders = Order::with('orderItems.variant.product', 'user.addresses', 'user.userProfile')->get();
+        return view('admin.manage_orders', compact('orders'));
+    }
+    // xác nhận đơn hàng
+    public function confirmOrder($id)
+    {
+        $order = Order::findOrFail($id);
+        $order->update([
+            'status' => 'Đang giao hàng',
+        ]);
+        return redirect()->back()->with('success', 'Xác nhận đơn hàng thành công');
+    }
+    // từ chối đơn hàng
+    public function rejectOrder($id)
+    {
+        $order = Order::findOrFail($id);
+        $order->update([
+            'status' => 'Đã hủy',
+        ]);
+        return redirect()->back()->with('success', 'Đã hủy đơn hàng thành công');
+    }
+
+    // hiển thị chi tiết 1 đơn hàng
+    public function orderDetails($id)
+    {
+        $order = Order::with('orderItems.variant.product', 'user.addresses'
+        , 'user.userProfile','orderItems.variant.variantAttributes.attributeValue',
+        'orderItems.variant.inventory','orderItems.variant.variantImages')->findOrFail($id);
+        return view('admin.orderItems', compact('order'));
+    }   
+
+    public function showUser()
+    {
+        $users = User::with('userProfile')->get();
+        return view('admin.manage-users', compact('users'));
+    }
+
+    public function insertUser(AdminInsertUserRequest $request)
+    {
+        DB::table('users')->insert([
+            'name' => $request->name,
+            'email' => $request->email,
+            'password' => Hash::make($request->password),
+            'role' => $request->role,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        DB::table('user_profiles')->insert([
+            'user_id' => DB::getPdo()->lastInsertId(),
+            'phone' => $request->phone,
+        ]);
+        return redirect()->route('admin.manage_users')->with('success', 'Thêm người dùng thành công');
+    }
+
+    public function changeUserRole(ChangeRoleRequest $request, $id)
+    {
+        $user = User::findOrFail($id);
+        $user->update([
+            'role' => $request->role,
+        ]);
+        return redirect()->route('admin.manage_users')->with('success', 'Cập nhật vai trò thành công');
+    }
+
+    // khóa tài khoản 
+    public function lockUser($id)
+    {
+        $user = User::findOrFail($id);
+        $user->update([
+            'status' => 0,
+        ]);
+        return redirect()->route('admin.manage_users')->with('success', 'Khóa tài khoản thành công');
+    }
+    // mở khóa tài khoản
+    public function unlockUser($id)
+    {
+        $user = User::findOrFail($id);
+        $user->update([
+            'status' => 1,
+        ]);
+        return redirect()->route('admin.manage_users')->with('success', 'Mở khóa tài khoản thành công');
     }
 }
