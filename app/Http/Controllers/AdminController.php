@@ -578,4 +578,23 @@ class AdminController extends Controller
         ]);
         return redirect()->route('admin.manage_users')->with('success', 'Mở khóa tài khoản thành công');
     }
+    // xóa tài khoản người dùng
+    public function deleteUser($id)
+    {
+        $user = User::findOrFail($id);
+        $orders = $user->orders()->count();
+        if ($orders > 0) {
+            return back()->with('error', 'Tài khoản đã có đơn hàng, không thể xóa');
+        }
+        $carts = $user->cart()->count();
+        if ($carts > 0) {
+            return back()->with('error', 'Tài khoản đã có sản phẩm trong giỏ hàng, không thể xóa');
+        }
+        foreach ($user->addresses as $address) {
+            $address->delete();
+        }
+        $user->userProfile()->delete();
+        $user->delete();
+        return redirect()->route('admin.manage_users')->with('success', 'Xóa tài khoản thành công');
+    }
 }

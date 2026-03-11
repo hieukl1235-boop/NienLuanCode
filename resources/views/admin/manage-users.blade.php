@@ -515,8 +515,11 @@
     <td><span class="date-text">{{ $u->created_at->format('d/m/y') }}</span></td>
     <td>
         <div class="actions">
-            <button class="btn-icon red" title="Xóa"
-                onclick="openDeleteModal('{{ $u->name }}')">🗑</button>
+            <form method="POST" action="{{ route('admin.delete_user', $u->id) }}" onsubmit="return confirm('Bạn có chắc muốn xóa người dùng này không? Hành động này không thể hoàn tác.')">
+                @csrf
+                
+            <button class="btn-icon red" title="Xóa">🗑</button>
+            </form>
         </div>
     </td>
     <td>

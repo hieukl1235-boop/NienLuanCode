@@ -273,7 +273,7 @@
 
                 <div class="field" style="margin-bottom: 16px;">
                     <label for="phone">Số điện thoại</label>
-                    <input type="text" id="phone" name="phone" value="{{ $profile->phone }}">
+                    <input type="text" id="phone" name="phone" value="{{ $profile->phone ?? 'không có ' }}">
                 </div>
 
                 <button type="submit" class="btn-submit">💾 Cập nhật thông tin</button>
@@ -291,7 +291,7 @@
                 <div class="address-icon">🏠</div>
                 <div>
                     <div class="address-label">Địa chỉ hiện tại</div>
-                    <div class="address-text">{{ $address->ward . ', ' . $address->district . ', ' . $address->province }}</div>
+                    <div class="address-text">{{ $address->ward ?? 'Xã null'}} ,  {{$address->district ?? 'Huyện null'  }} ,  {{ $address->province ?? 'Tỉnh null'  }} </div>
                 </div>
             </div>
             <a href="{{ route('user.add_address_view') }}" class="btn-address">✏️ Cập nhật</a>

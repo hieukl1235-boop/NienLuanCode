@@ -30,4 +30,5 @@ Route::middleware('auth', 'isAdmin')->prefix('admin')->controller(AdminControlle
     Route::post('/update-role/{id}', 'changeUserRole')->name('update_role');
     Route::post('/lock-user/{id}', 'lockUser')->name('lock_user');
     Route::post('/unlock-user/{id}', 'unlockUser')->name('unlock_user');
+    Route::post('/delete-user/{id}', 'deleteUser')->name('delete_user');
 });

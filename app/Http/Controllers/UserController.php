@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StoreAddressRequest ;
+use App\Http\Requests\StoreAddressRequest;
 use App\Http\Requests\RegisterRequest;
 use App\Http\Requests\LoginRequest;
 use Illuminate\Http\Request;
@@ -11,22 +11,23 @@ use Illuminate\Auth\Events\Login;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use App\Models\Address ;
+use App\Models\Address;
 use App\Http\Requests\UpdateUserProfile;
+
 class UserController extends Controller
 {
     public function showregister()
     {
         return view('users.register');
     }
-    public function store (RegisterRequest $request)
+    public function store(RegisterRequest $request)
     {
         // Xử lý đăng ký người dùng
-         User::create(
+        User::create(
             [
-                'name'=>$request->input('name'),
-                'email'=>$request->input('email'),
-                'password'=>Hash::make($request->input('password'))
+                'name' => $request->input('name'),
+                'email' => $request->input('email'),
+                'password' => Hash::make($request->input('password'))
             ]
         );
         return redirect()->route('home')->with('success', 'Đăng ký thành công!');
@@ -35,35 +36,35 @@ class UserController extends Controller
     {
         return view('users.login');
     }
-   public function loginpost(LoginRequest $request)
-{
-    $login = $request->only('email', 'password');
+    public function loginpost(LoginRequest $request)
+    {
+        $login = $request->only('email', 'password');
 
-    if (!Auth::attempt($login)) {
-        return back()->withErrors([
-            'email' => 'Thông tin đăng nhập không chính xác.',
-        ]);
+        if (!Auth::attempt($login)) {
+            return back()->withErrors([
+                'email' => 'Thông tin đăng nhập không chính xác.',
+            ]);
+        }
+
+        $user = Auth::user();
+
+        // kiểm tra tài khoản bị khóa
+        if ($user->status === 0) {
+            Auth::logout();
+            return back()->withErrors([
+                'email' => 'Tài khoản của bạn đã bị khóa.',
+            ]);
+        }
+
+        $request->session()->regenerate();
+
+        // phân quyền
+        if ($user->role === 'admin') {
+            return redirect()->route('admin.index')->with('success', 'Đăng nhập thành công!');
+        }
+
+        return redirect()->route('home')->with('success', 'Đăng nhập thành công!');
     }
-
-    $user = Auth::user();
-
-    // kiểm tra tài khoản bị khóa
-    if ($user->status === 0) {
-        Auth::logout();
-        return back()->withErrors([
-            'email' => 'Tài khoản của bạn đã bị khóa.',
-        ]);
-    }
-
-    $request->session()->regenerate();
-
-    // phân quyền
-    if ($user->role === 'admin') {
-        return redirect()->route('admin.index')->with('success', 'Đăng nhập thành công!');
-    }
-
-    return redirect()->route('home')->with('success', 'Đăng nhập thành công!');
-}
     public function logout(Request $request)
     {
         Auth::logout();
@@ -83,15 +84,14 @@ class UserController extends Controller
     public function addAddress(StoreAddressRequest  $request)
     {
         $checK = Address::where('user_id', Auth::id())->first();
-        if($checK){
-             DB::table('addresses')->update([
+        if ($checK) {
+            DB::table('addresses')->update([
                 'user_id' => Auth::id(),
                 'province' => $request->input('province'),
                 'district' => $request->input('district'),
                 'ward' => $request->input('ward'),
             ]);
-        }
-        else{
+        } else {
             DB::table('addresses')->insert([
                 'user_id' => Auth::id(),
                 'province' => $request->input('province'),
@@ -105,6 +105,7 @@ class UserController extends Controller
     public function userProfile()
     {
         $user = Auth::user();
+
         $profile = $user->userProfile;
         $address = Address::where('user_id', Auth::id())->first();
         return view('users.userProfile', compact('user', 'profile', 'address'));
@@ -112,10 +113,10 @@ class UserController extends Controller
 
     public function updateUserProfile(UpdateUserProfile $request)
     {
-        DB::table('user_profiles')->update([
-            'user_id' => Auth::id(),
-            'phone' => $request->input('phone'),
-        ]);
+        DB::table('user_profiles')->updateOrInsert(
+            ['user_id' => Auth::id()],
+            ['phone' => $request->phone]
+        );
         DB::table('users')->where('id', Auth::id())->update([
             'name' => $request->input('name'),
         ]);
