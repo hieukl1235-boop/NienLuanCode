@@ -9,15 +9,15 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg:           #F2F8F3;
+      --bg:           #EBF8FF;
       --white:        #FFFFFF;
-      --dark:         #162418;
-      --accent:       #2A7A3B;
-      --accent-light: #E4F4E7;
-      --accent-mid:   #C2E3C8;
-      --muted:        #5C7A62;
-      --border:       #D0E8D5;
-      --gold:         #D4A853;
+      --dark:         #0A2540;
+      --accent:       #0081C8;
+      --accent-light: #D6F1FC;
+      --accent-mid:   #B8DFF2;
+      --muted:        #4A7A9B;
+      --border:       #B8DFF2;
+      --gold:         #FFD84D;
     }
 
     body {
@@ -112,8 +112,9 @@
       transition: box-shadow .25s, transform .25s;
     }
     .card:hover {
-      box-shadow: 0 8px 32px rgba(42,122,59,.1);
+      box-shadow: 0 8px 32px rgba(0, 129, 200, .12);
       transform: translateY(-2px);
+      border-color: var(--accent);
     }
 
     /* ── Card Head ── */
@@ -147,7 +148,7 @@
     }
     .b-done    { background: #EAFAF1; color: #15803D; }
     .b-ship    { background: #FFFBEB; color: #B45309; }
-    .b-process { background: #EFF6FF; color: #1D4ED8; }
+    .b-process { background: var(--accent-light); color: var(--accent); }
     .b-cancel  { background: #FEF2F2; color: #B91C1C; }
 
     /* ── Item ── */
@@ -155,7 +156,7 @@
       display: flex;
       gap: 14px;
       padding: 14px 18px;
-      border-bottom: 1px solid #F0F7F1;
+      border-bottom: 1px solid var(--bg);
       align-items: flex-start;
     }
     .item:last-of-type { border-bottom: none; }
@@ -221,7 +222,7 @@
       align-items: center;
       justify-content: space-between;
       padding: 14px 18px;
-      background: #FAFCFA;
+      background: var(--bg);
       border-top: 1px solid var(--border);
       flex-wrap: wrap;
       gap: 10px;
@@ -267,8 +268,8 @@
       border-color: var(--accent);
     }
     .btn.dark:hover {
-      background: #1f5e2c;
-      border-color: #1f5e2c;
+      background: #005FA3;
+      border-color: #005FA3;
     }
   </style>
 </head>
@@ -306,12 +307,12 @@
               </div>
               <div class="item-bot">
                 <div class="qty">x{{ $oi->quantity }}</div>
-                @if($oi->variant->discount->discount_percent != 0)
+                @if($oi->variant->discount->discount_percent ?? 0 != 0)
                   @php
-                    $discounted_price = $oi->variant->price->price - ($oi->variant->price->price * $oi->variant->discount->discount_percent / 100);
+                    $discounted_price = $oi->variant->price->cost_price - ($oi->variant->price->cost_price * $oi->variant->discount->discount_percent / 100);
                   @endphp
                   <div class="price">
-                    <span class="old">{{ number_format($oi->variant->price->price) }}₫</span>
+                    <span class="old">{{ number_format($oi->variant->price->cost_price) }}₫</span>
                     {{ number_format($discounted_price) }}₫
                   </div>
                 @endif
@@ -325,15 +326,15 @@
               {{ number_format($o->total_price) }}₫
             </div>
             <div class="btns">
-              @if($o->status == 'Đã nhận')
+              @if($o->status == 'Đã giao hàng')
                 <form method="get" action="{{ route('reviews', $oi->variant->product->id) }}">
                   <button class="btn">⭐ Đánh giá</button>
                 </form>
               @elseif($o->status == 'Chờ xác nhận')
-              <form method="post" action="{{ route('order.cancel',$o->id) }}">
-                @csrf
-                <button class="btn dark">Hủy đơn</button>
-              </form>
+                <form method="post" action="{{ route('order.cancel', $o->id) }}">
+                  @csrf
+                  <button class="btn dark">Hủy đơn</button>
+                </form>
               @elseif($o->status == 'Đang giao')
                 <button class="btn">📞 Liên hệ</button>
               @endif

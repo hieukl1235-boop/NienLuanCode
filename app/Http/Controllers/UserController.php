@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use App\Models\Address;
 use App\Http\Requests\UpdateUserProfile;
+use App\Models\notifications;
 
 class UserController extends Controller
 {
@@ -85,7 +86,7 @@ class UserController extends Controller
     {
         $checK = Address::where('user_id', Auth::id())->first();
         if ($checK) {
-            DB::table('addresses')->update([
+            DB::table('addresses')->where('user_id', Auth::id())->update([
                 'user_id' => Auth::id(),
                 'province' => $request->input('province'),
                 'district' => $request->input('district'),
@@ -121,5 +122,22 @@ class UserController extends Controller
             'name' => $request->input('name'),
         ]);
         return redirect()->route('user.profile')->with('success', 'Cập nhật thông tin cá nhân thành công!');
+    }
+    // hiển thị thông báo
+    public function showNotifications()
+    {
+        $notifications = notifications::where('user_id', Auth::id())->orderBy('created_at','desc')->get();
+        // số lưong thông báo chưa đọc
+        $unreadCount = notifications::where('user_id', Auth::id())->where('is_read', false)->count();
+        // đánh dấu tất cả thông báo là đã đọc
+
+        DB::table('notifications')
+            ->where('user_id', Auth::id())
+            ->where('is_read', false)
+            ->update([
+                'is_read' => true
+            ]);
+            // da gui bao lau;
+        return view('users.notifications', compact('notifications', 'unreadCount'));
     }
 }

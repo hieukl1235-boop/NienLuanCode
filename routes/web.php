@@ -9,6 +9,7 @@ use function Symfony\Component\String\u;
 use App\Http\Controllers\UserController;
 use App\Models\User;
 use App\Http\Controllers\AddressController;
+use App\Http\Controllers\ChatController;
 
 Route::get('/address', [AddressController::class, 'create']);
 Route::post('/address', [AddressController::class, 'store']);
@@ -16,7 +17,11 @@ Route::post('/address', [AddressController::class, 'store']);
 
 Route::controller(ProductsController::class)->group(function () {
     Route::get('/',  'index')->name('home');
+    // lọc theo category
+    Route::get('/category/{id}',  'index')->name('category');
+    // chi tiết sản phẩm
     Route::get('/products/{id}', 'productDetail')->name('product.detail');
+    Route::get('/search', 'search')->name('search');
 });
 
 Route::controller(UserController::class)->group(function () {
@@ -29,6 +34,7 @@ Route::controller(UserController::class)->group(function () {
     Route::post('/add-address', 'addAddress')->name('user.add_address');
     Route::get('/profile', 'userProfile')->name('user.profile');
     Route::post('/updateProfile', 'updateUserProfile')->name('user.Updateprofile');
+    Route::get('/notifications', 'showNotifications')->name('user.notifications');
 });
 
 Route::controller(SellerController::class)->middleware('auth')->group(function () {

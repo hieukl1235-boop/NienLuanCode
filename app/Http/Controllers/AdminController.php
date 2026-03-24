@@ -27,9 +27,14 @@ use App\Models\Order;
 use App\Http\Requests\AdminInsertUserRequest;
 use App\Http\Requests\ChangeRoleRequest;
 use function Symfony\Component\String\u;
-
+use App\Models\Discount;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use App\Http\Requests\InserDiscountRequest;
+use App\Http\Requests\createNotificationRequest;
+use App\Models\notifications;
+use App\Http\Requests\insertVariantRequest;
+use App\Http\Requests\brandRequest;
 
 class AdminController extends Controller
 {
@@ -281,6 +286,12 @@ class AdminController extends Controller
         foreach ($request->variants as $varId => $data) {
             // số lượng
             $variant = ProductVariant::findOrFail($varId);
+            DB::table('product_variants')
+                ->where('id', $varId)
+                ->update([
+                    'status' => $data['status'],
+                    'updated_at' => now(),
+                ]);
             DB::table('inventory')
                 ->where('variant_id', $variant->id)
                 ->update([
@@ -354,7 +365,6 @@ class AdminController extends Controller
 
         return redirect()->route('admin.manage_products')->with('success', 'OK');
     }
-
     // xóa một biến thể 
     public function deleteVariant($id)
     {
@@ -522,11 +532,16 @@ class AdminController extends Controller
     // hiển thị chi tiết 1 đơn hàng
     public function orderDetails($id)
     {
-        $order = Order::with('orderItems.variant.product', 'user.addresses'
-        , 'user.userProfile','orderItems.variant.variantAttributes.attributeValue',
-        'orderItems.variant.inventory','orderItems.variant.variantImages')->findOrFail($id);
+        $order = Order::with(
+            'orderItems.variant.product',
+            'user.addresses',
+            'user.userProfile',
+            'orderItems.variant.variantAttributes.attributeValue',
+            'orderItems.variant.inventory',
+            'orderItems.variant.variantImages'
+        )->findOrFail($id);
         return view('admin.orderItems', compact('order'));
-    }   
+    }
 
     public function showUser()
     {
@@ -596,5 +611,278 @@ class AdminController extends Controller
         $user->userProfile()->delete();
         $user->delete();
         return redirect()->route('admin.manage_users')->with('success', 'Xóa tài khoản thành công');
+    }
+    // tính doanh thu
+    public function statistical()
+    {
+        // doanh thu
+        $revenue = Order::where('status', 'Đã giao hàng')
+            ->whereMonth('created_at', now()->month)
+            ->whereYear('created_at', now()->year)
+            ->sum('total_price');        // doanh thu thâng trước
+        $lastrevenue = Order::where('status', 'Đã giao hàng')
+            ->whereMonth('created_at', now()->subMonth()->month)
+            ->whereYear('created_at', now()->subMonth()->year)
+            ->sum('total_price');        // phần trăm tăng giảm
+        $percentChange = $lastrevenue > 0 ? (($revenue - $lastrevenue) / $lastrevenue) * 100 : 0;
+        // tổng đơn hàng
+        $totalOrders = Order::where('status', 'Đã giao hàng')->whereMonth('created_at', now()->month)
+            ->whereYear('created_at', now()->year)
+            ->count();
+        // tổng đon hàng tháng trước
+        $lastTotalOrders = Order::where('status', 'Đã giao hàng')->whereMonth('created_at', now()->subMonth()->month)
+            ->whereYear('created_at', now()->subMonth()->year)
+            ->count();
+        // phần trăm tăng giảm đơn hàng
+        $percentChangeOrders = $lastTotalOrders > 0 ? (($totalOrders - $lastTotalOrders) / $lastTotalOrders) * 100 : 0;
+        // số khách hàng mới
+        $newUser = User::whereMonth('created_at', now()->month)
+            ->whereYear('created_at', now()->year)
+            ->count();
+        // số khách hàng mới tháng trước
+        $lastNewUser = User::whereMonth('created_at', now()->subMonth()->month)
+            ->whereYear('created_at', now()->subMonth()->year)
+            ->count();
+        // phần trăm tăng giảm khách hàng mới
+        $percentChangeNewUser = $lastNewUser > 0 ? (($newUser - $lastNewUser) / $lastNewUser) * 100 : 0;
+        // san pham ban ra
+        $countProductSold = OrderItem::whereHas('order', function ($q) {
+            $q->where('status', 'Đã giao hàng')
+                ->whereMonth('created_at', now()->month)
+                ->whereYear('created_at', now()->year);
+        })->sum('quantity');
+        // sản phẩm bán ra tháng trước
+        $lastCountProductSold = OrderItem::whereHas('order', function ($q) {
+            $q->where('status', 'Đã giao hàng')
+                ->whereMonth('created_at', now()->subMonth()->month)
+                ->whereYear('created_at', now()->subMonth()->year);
+        })->sum('quantity');
+        // phần trăm tăng giảm sản phẩm bán ra
+        $percentChangeProductSold = $lastCountProductSold > 0 ? (($countProductSold - $lastCountProductSold) / $lastCountProductSold) * 100 : 0;
+        $revenueWeek = Order::selectRaw('EXTRACT(DOW FROM created_at) as day, SUM(total_price) as revenue')
+            ->where('status', 'Đã giao hàng')
+            ->whereRaw("DATE_TRUNC('week', created_at) = DATE_TRUNC('week', NOW())")
+            ->groupBy('day')
+            ->orderBy('day')
+            ->get();
+        $maxRevenue = Order::selectRaw('EXTRACT(DOW FROM created_at) as day, SUM(total_price) as revenue')
+            ->where('status', 'Đã giao hàng')
+            ->whereRaw("DATE_TRUNC('week', created_at) = DATE_TRUNC('week', NOW())")
+            ->sum('total_price');
+
+        // thống kê trạng thái đơn hàng
+        $orderStatusCounts = Order::select('status', DB::raw('count(*) as count'))
+            ->groupBy('status')
+            ->get();
+        $totalOrders = Order::count();
+        // sản phẩm bán chạy nhất
+        $bestSellingProducts = Product::with('productVariants.orderItems')
+            ->get()
+            ->map(function ($product) {
+
+                $product->total_sold = $product->productVariants
+                    ->flatMap->orderItems
+                    ->sum('quantity');
+
+                return $product;
+            })
+            ->sortByDesc('total_sold')
+            ->take(5);
+        // đơn hàng gần đây
+        $recentOrders = Order::with('user', 'orderItems.variant.product')
+            ->orderBy('created_at', 'desc')
+            ->take(5)
+            ->get();
+
+        return view('admin.statistical', compact(
+            'revenue',
+            'percentChange',
+            'totalOrders',
+            'percentChangeOrders',
+            'newUser',
+            'percentChangeNewUser',
+            'countProductSold',
+            'percentChangeProductSold',
+            'revenueWeek',
+            'maxRevenue',
+            'orderStatusCounts',
+            'totalOrders',
+            'bestSellingProducts',
+            'recentOrders'
+
+        ));
+    }
+
+    // quan li giam gia
+    public function manageDiscounts()
+    {
+        $now = Carbon::now();
+        $discounts = Discount::with(
+            'productVariants.product',
+            'productVariants.price',
+            'productVariants.variantAttributes.attributeValue'
+        )->where(function ($q) use ($now) {
+            $q->where('start_date', '<=', $now)
+                ->where(function ($q) use ($now) {
+                    $q->where('end_date', '>=', $now)
+                        ->orWhereNull('end_date');
+                });
+        })->get();
+
+        $variants = ProductVariant::with([
+            'product',
+            'variantAttributes.attributeValue'
+        ])->get();
+
+
+        return view('admin.manage-sale', compact('discounts', 'variants'));
+    }
+    // thêm giảm giá mới
+    public function insertDiscount(InserDiscountRequest $request)
+    {
+        Discount::updateOrCreate(
+            [
+                'variant_id' => $request->product_variant_id
+            ],
+            [
+                'discount_percent' => $request->discount_percent,
+                'start_date' => now(),
+                'end_date' => $request->end_date,
+            ]
+        );
+    }
+    //xoa giảm giá
+    public function deleteDiscount($id)
+    {
+        $discount = Discount::findOrFail($id);
+        $discount->delete();
+        return redirect()->back()->with('success', 'Xóa giảm giá thành công');
+    }
+    // tao thong bao
+    public function formCreateNotification()
+    {
+        return view('admin.formcreatenotification');
+    }
+    public function createNotification(createNotificationRequest $request)
+    {
+        // lay toan bo user
+        $users = User::all();
+        foreach ($users as $user) {
+            notifications::insert([
+                'content' => $request->contentNotification,
+                'user_id' => $user->id,
+            ]);
+        }
+    }
+    // xem form thêm biến thể
+    public function formAddVariant($id)
+    {
+        $product = Product::findOrFail($id);
+        $attribute = Attribute::with('attributeValues')->get();
+        return view('admin.form-insertVariant', compact('product', 'attribute', 'id'));
+    }
+    // thêm biến thể mới
+    public function storeVariant(insertVariantRequest $request, $id)
+    {
+        $product = Product::findOrFail($id);
+
+        // ✅ Upload ảnh đúng cách
+        $fileNameMain = time() . '-' . $request->file('imgVar')->getClientOriginalName();
+        $request->file('imgVar')->storeAs('images/variants', $fileNameMain, 'public');
+
+        $variant = $product->productVariants()->create([
+            'sku' => 'SKU-' . strtoupper(Str::random(8)),
+            'status' => $request->status,
+        ]);
+
+        DB::table('variant_images')->insert([
+            'variant_id' => $variant->id,
+            'image_url'  => $fileNameMain,
+        ]);
+
+        DB::table('prices')->insert([
+            'variant_id' => $variant->id,
+            'price'      => $request->price ?? 0,
+            'cost_price' => $request->cost_price,
+        ]);
+
+        DB::table('inventory')->insert([
+            'variant_id' => $variant->id,
+            'quantity'   => $request->quantity,
+        ]);
+
+        // ✅ Check giá trị thay vì isset
+        DB::table('discounts')->insert([
+            'variant_id'       => $variant->id,
+            'discount_percent' => $request->filled('discount') ? $request->discount : 0,
+            'start_date'       => now(),
+            'end_date'         => null,
+        ]);
+
+        foreach ($request->att as $a) {
+            if ($a != 0) { // ✅ Bỏ qua option "Không chọn"
+                DB::table('variant_attributes')->insert([
+                    'variant_id'          => $variant->id,
+                    'attribute_value_id'  => $a,
+                ]);
+            }
+        }
+
+        return redirect()->route('admin.manage_products')->with('success', 'Thêm biến thể thành công!');
+        // ✅ Thêm redirect, controller cũ không có return
+    }
+
+    // hiển thị danh mục
+    public function viewtrademark()
+    {
+        $brands = Brand::with('product')
+            ->leftJoin('products', 'brands.id', '=', 'products.brand_id')
+            ->select('brands.id', 'brands.name', DB::raw('count(products.id) as total'))
+            ->groupBy('brands.id', 'brands.name')
+            ->get();
+        return view('admin.manage-trademark', compact('brands'));
+    }
+    // hiện form sữa
+    public function viewUdbrand($id)
+    {
+        $name = Brand::find($id);
+        return view('admin.form-up-brand', compact('name'));
+    }
+    // sửa thương hiệu
+    public function upbrand(brandRequest $request, $id)
+    {
+        Brand::where('id', $id)->update(
+            [
+                'name' => $request->name
+            ]
+        );
+        return redirect()->route('admin.trademark');
+    }
+    // hiện form thêm thương hiệu
+    public function viewInsertBrand()
+    {
+        return view('admin.form-insert-brand');
+    }
+    public function insertBrand(brandRequest $request)
+    {
+        Brand::create(
+            [
+                'name' => $request->name
+            ]
+        );
+        return redirect()->route('admin.trademark');
+    }
+    // xóa thương hiệu
+    public function deleteBrand($id)
+    {
+        $brand = Brand::findOrFail($id);
+
+        if ($brand->product()->count() > 0) {
+            return back()->with('error', 'Thương hiệu đã tồn tại với sản phẩm');
+        }
+
+        $brand->delete();
+
+        return back()->with('success', 'Xóa thành công');
     }
 }

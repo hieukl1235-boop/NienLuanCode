@@ -55,7 +55,7 @@ class Product extends Model
     $temp = [];
 
     foreach ($this->productVariants as $v) {
-        $cost = optional($v->price)->price ?? 0;
+        $cost = optional($v->price)->cost_price ?? 0;
         $discount = optional($v->discount)->discount_percent ?? 0;
 
         if ($cost > 0) {

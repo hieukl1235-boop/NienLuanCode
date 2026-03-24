@@ -19,7 +19,8 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use App\Models\review;
 use App\Http\Requests\ReviewRequest;
-class SellerController extends Controller 
+
+class SellerController extends Controller
 {
     public function index()
     {
@@ -38,7 +39,8 @@ class SellerController extends Controller
                 // lấy hình ảnh 
                 'cartItems.productVariant.product.productImages',
                 // lấy số lượng 
-                'cartItems.productVariant.inventory'
+                'cartItems.productVariant.inventory',
+                'user.addresses',
             ]
         )->get();
         $total = 0;
@@ -56,14 +58,29 @@ class SellerController extends Controller
     {
         $products = Product::with([
             'productImages',
+
+            'productVariants' => function ($q) {
+                $q->where('status', 'active');
+            },
+
             'productVariants.price',
+
             'productVariants.discount' => function ($q) {
                 $q->where('start_date', '<=', now())
-                    ->where('end_date', '>=', now());
+                    ->where(function ($q2) {
+                        $q2->where('end_date', '>=', now())
+                            ->orWhereNull('end_date');
+                    });
             },
+
             'productVariants.variantImages',
             'productVariants.variantAttributes.attributeValue.attribute',
-        ])->findOrFail($id);;
+        ])
+            ->whereHas('productVariants', function ($q) {
+                $q->where('status', 'active');
+            })
+            ->findOrFail($id);
+
         return view('products.cart_item', compact('products'));
     }
     public function insertToCart(InsertProductToCart $request)
@@ -79,15 +96,15 @@ class SellerController extends Controller
         if ($item) {
             $item->quantity += $request->quantity;
             $item->save();
-            return redirect()->back()->with('success', 'Cập nhật giỏ hàng thành công');
+            return redirect()->route('cart')->with('success', 'Cập nhật giỏ hàng thành công');
         } else {
             CartItem::create([
                 'cart_id' => $cart->id,
                 'variant_id' => $request->variant_id,
                 'quantity' => $request->quantity
             ]);
-            return redirect()->back()->with('success', 'Thêm vào giỏ hàng thành công');
         }
+        return redirect()->route('cart')->with('success', 'Thêm vào giỏ hàng thành công');
     }
 
     public function updateCartItem(UpdateCart $request)
@@ -148,7 +165,7 @@ class SellerController extends Controller
         // tao don hang 
         $order = Order::create([
             'user_id' => Auth::id(),
-            'total_price' => $request->total   ,
+            'total_price' => $request->total,
             'status' => 'Chờ xác nhận',
         ]);
         // tao order item
@@ -157,35 +174,45 @@ class SellerController extends Controller
                 'order_id' => $order->id,
                 'variant_id' => $ci->variant_id,
                 'quantity' => $ci->quantity,
-                'price' => $ci->productVariant->price->price - ($ci->productVariant->price->price * $ci->productVariant->discount->discount_percent / 100 ?? 0),
+                'price' => $ci->productVariant->price->price
+                    - ($ci->productVariant->price->price * (($ci->productVariant->discount->discount_percent ?? 0) / 100)),
             ]);
             // tru so luong trong kho
             $quantity = $ci->productVariant->inventory->quantity - $ci->quantity;
             inventory::where(
-                'variant_id' , $ci->variant_id
+                'variant_id',
+                $ci->variant_id
             )->update([
                 'quantity' => $quantity
             ]);
             // xoa cart item
             $ci->delete();
         }
+        return redirect()->route("cart");
     }
 
     // xem don hang 
     public function orders()
     {
-        $orders = Order::where('user_id', Auth::id())->with('orderItems.variant.product.productImages',
-        'orderItems.variant.inventory','orderItems.variant.variantAttributes.attributeValue','orderItems.variant.discount')->get();
+        $orders = Order::where('user_id', Auth::id())->with(
+            'orderItems.variant.product.productImages',
+            'orderItems.variant.inventory',
+            'orderItems.variant.variantAttributes.attributeValue',
+            'orderItems.variant.discount'
+        )->get();
         return view('products.order', compact('orders'));
     }
 
     // đánh giá sản phẩm đã mua
-    public function review($id){
-        $orders = Order::where('user_id', Auth::id())->with('orderItems.variant.product')->get();
-        return view('products.review', compact('orders','id'));
+    public function review($id)
+    {
+        $orders = Order::where('user_id', Auth::id())->where('id', $id)->with('orderItems.variant.product')->get();
+        $product = Product::where('id', $id)->with('productImages')->first();
+        return view('products.review', compact('orders', 'id','product'));
     }
 
-    public function postReview(ReviewRequest $request, $id){
+    public function postReview(ReviewRequest $request, $id)
+    {
         $user_id = Auth::id();
         $product_id = $id;
         $rating = $request->input('rating');
@@ -197,20 +224,21 @@ class SellerController extends Controller
             'comment' => $comment,
         ]);
         return redirect()->back()->with('success', 'Đánh giá sản phẩm thành công');
-
     }
 
     // xóa đánh giá 
-    public function deleteReview($id){
+    public function deleteReview($id)
+    {
         $review = review::where('id', $id)->where('user_id', Auth::id())->firstOrFail();
         $review->delete();
         return redirect()->back()->with('success', 'Xóa đánh giá thành công');
     }
 
     // hủy đơn hàng 
-    public function cancelOrder($id){
+    public function cancelOrder($id)
+    {
         $order = Order::where('id', $id)->where('user_id', Auth::id())->firstOrFail();
-        if($order->status != 'Chờ xác nhận'){
+        if ($order->status != 'Chờ xác nhận') {
             return redirect()->back()->with('error', 'Không thể hủy đơn hàng đã được xác nhận');
         }
         $order->update([

@@ -26,7 +26,7 @@ class CartItem extends Model
 
     public function getCostProductAttribute()
     {
-        $price = optional($this->productVariant?->price)->price ?? 0;
+        $price = optional($this->productVariant?->price)->cost_price ?? 0;
         $discount = optional($this->productVariant?->discount)->discount_percent ?? 0;
         return $price - ($price * $discount / 100);
     }

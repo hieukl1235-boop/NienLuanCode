@@ -38,6 +38,7 @@ class PostUdProduct extends FormRequest
             'variants.*.discount'   => 'nullable|numeric|min:0|max:100',
             'variants.*.imgVar'   => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:2048',
             'variants.*.att' => 'required|array',
+            'variants.*.status' => 'required|in:active,inactive',
             'variants.*.att.*' => 'required|integer',
 
         ];

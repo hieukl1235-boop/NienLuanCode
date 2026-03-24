@@ -64,7 +64,7 @@ class ProductVariant extends Model
 
     public function getPriceVarAttribute()
     {
-        $price = $this->price->price ?? 0;
+        $price = $this->price->cost_price ?? 0;
         $discountPercent = optional($this->discount)->discount_percent ?? 0;
         $finalPrice = $price - ($price * $discountPercent / 100);
         return $finalPrice;

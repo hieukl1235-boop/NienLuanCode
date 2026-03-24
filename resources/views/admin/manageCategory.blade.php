@@ -289,28 +289,41 @@
         </div>
         <nav class="sidebar-nav">
             <div class="nav-section-label">Quản lý</div>
-            <a href="#" class="nav-item">
-                <span class="nav-icon">📦</span> Quản lý sản phẩm
+             <a href="{{ route('admin.manage_products') }}" class="nav-item ">
+                <span class="nav-icon">📦</span>
+                Quản lý sản phẩm
             </a>
-            <a href="#" class="nav-item active">
-                <span class="nav-icon">🗂️</span> Quản lý danh mục
+            <a href="{{ route('admin.manage_category') }}" class="nav-item active">
+                <span class="nav-icon">🗂️</span>
+                Quản lý danh mục
             </a>
-            <a href="#" class="nav-item">
-                <span class="nav-icon">🛒</span> Quản lý đơn hàng
+            <a href="{{ route('admin.manage_orders') }}" class="nav-item">
+                <span class="nav-icon">🛒</span>
+                Quản lý đơn hàng
+              
             </a>
-            <a href="#" class="nav-item">
-                <span class="nav-icon">👥</span> Quản lý người dùng
+            <a href="{{ route('admin.manage_users') }}" class="nav-item">
+                <span class="nav-icon">👥</span>
+                Quản lý người dùng
             </a>
+
             <div class="nav-section-label">Nội dung</div>
-            <a href="#" class="nav-item">
-                <span class="nav-icon">🏷️</span> Quản lý khuyến mãi
+
+            <a href="{{ route('admin.manage_discount') }}" class="nav-item">
+                <span class="nav-icon">🏷️</span>
+                Quản lý khuyến mãi
             </a>
-            <a href="#" class="nav-item">
-                <span class="nav-icon">⭐</span> Quản lý đánh giá
+            <a href="{{ route('admin.form_create_notification') }}" class="nav-item">
+                <span class="nav-icon">🔔</span>
+                Tạo thông báo
+               
             </a>
+
             <div class="nav-section-label">Báo cáo</div>
-            <a href="#" class="nav-item">
-                <span class="nav-icon">📊</span> Thống kê
+
+            <a href="{{ route('admin.statistical') }}" class="nav-item">
+                <span class="nav-icon">📊</span>
+                Thống kê
             </a>
         </nav>
         <div class="sidebar-footer">

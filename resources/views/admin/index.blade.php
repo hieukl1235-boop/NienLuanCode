@@ -305,7 +305,7 @@
         <nav class="sidebar-nav">
             <div class="nav-section-label">Quản lý</div>
 
-            <a href="{{ route('admin.manage_products') }}" class="nav-item active">
+            <a href="{{ route('admin.manage_products') }}" class="nav-item ">
                 <span class="nav-icon">📦</span>
                 Quản lý sản phẩm
             </a>
@@ -313,31 +313,34 @@
                 <span class="nav-icon">🗂️</span>
                 Quản lý danh mục
             </a>
-            <a href="#" class="nav-item">
+            <a href="{{ route('admin.manage_orders') }}" class="nav-item">
                 <span class="nav-icon">🛒</span>
                 Quản lý đơn hàng
-                <span class="nav-badge">12</span>
             </a>
-            <a href="#" class="nav-item">
+            <a href="{{ route('admin.manage_users') }}" class="nav-item">
                 <span class="nav-icon">👥</span>
                 Quản lý người dùng
             </a>
 
             <div class="nav-section-label">Nội dung</div>
 
-            <a href="#" class="nav-item">
+            <a href="{{ route('admin.manage_discount') }}" class="nav-item">
                 <span class="nav-icon">🏷️</span>
                 Quản lý khuyến mãi
             </a>
-            <a href="#" class="nav-item">
-                <span class="nav-icon">⭐</span>
-                Quản lý đánh giá
-                <span class="nav-badge">5</span>
+            <a href="{{ route('admin.form_create_notification') }}" class="nav-item">
+                <span class="nav-icon">🔔</span>
+                Tạo thông báo
+            </a>
+                <a href="{{ route('admin.trademark') }}" class="nav-item">
+                                    <span class="nav-icon">🗂️</span>
+
+               Quản lí thương hiệu
             </a>
 
             <div class="nav-section-label">Báo cáo</div>
 
-            <a href="#" class="nav-item">
+            <a href="{{ route('admin.statistical') }}" class="nav-item">
                 <span class="nav-icon">📊</span>
                 Thống kê
             </a>
@@ -373,28 +376,6 @@
                 <p>Đây là bảng điều khiển quản trị HuuHieu Shop</p>
             </div>
 
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <div class="stat-icon">📦</div>
-                    <div class="stat-label">Sản phẩm</div>
-                    <div class="stat-value">—</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon">🛒</div>
-                    <div class="stat-label">Đơn hàng</div>
-                    <div class="stat-value">—</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon">👥</div>
-                    <div class="stat-label">Người dùng</div>
-                    <div class="stat-value">—</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon">💰</div>
-                    <div class="stat-label">Doanh thu</div>
-                    <div class="stat-value">—</div>
-                </div>
-            </div>
         </div>
     </div>
 

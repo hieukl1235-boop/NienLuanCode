@@ -1,23 +1,33 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Giỏ Hàng - Văn Phòng Phẩm</title>
     <link rel="stylesheet" href="{{ asset('css/cart.css') }}">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
     <style>
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
         :root {
-            --bg:           #F2F8F3;
+            --bg:           #EBF8FF;
             --white:        #FFFFFF;
-            --dark:         #162418;
-            --accent:       #2A7A3B;
-            --accent-light: #E4F4E7;
-            --accent-mid:   #C2E3C8;
-            --muted:        #5C7A62;
-            --border:       #D0E8D5;
+            --dark:         #0A2540;
+            --accent:       #0081C8;
+            --accent-light: #D6F1FC;
+            --accent-mid:   #B8DFF2;
+            --muted:        #4A7A9B;
+            --border:       #B8DFF2;
+            --red:          #E8293A;
         }
 
         body {
@@ -35,6 +45,7 @@
             top: 0;
             z-index: 100;
         }
+
         .header-content {
             max-width: 1200px;
             margin: 0 auto;
@@ -43,6 +54,7 @@
             align-items: center;
             justify-content: space-between;
         }
+
         .logo {
             font-family: 'Playfair Display', serif;
             font-size: 20px;
@@ -52,13 +64,18 @@
             align-items: center;
             gap: 8px;
         }
+
         .header-icons {
             display: flex;
             gap: 6px;
         }
+
         .header-icons span {
-            width: 38px; height: 38px;
-            display: flex; align-items: center; justify-content: center;
+            width: 38px;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             border-radius: 10px;
             border: 1.5px solid var(--border);
             background: var(--white);
@@ -66,6 +83,7 @@
             cursor: pointer;
             transition: all .2s;
         }
+
         .header-icons span:hover {
             background: var(--accent-light);
             border-color: var(--accent);
@@ -87,13 +105,19 @@
             color: var(--muted);
             margin-bottom: 24px;
         }
+
         .breadcrumb a {
             color: var(--muted);
             text-decoration: none;
             transition: color .2s;
         }
+
         .breadcrumb a:hover { color: var(--accent); }
-        .breadcrumb span:last-child { color: var(--dark); font-weight: 500; }
+
+        .breadcrumb span:last-child {
+            color: var(--dark);
+            font-weight: 500;
+        }
 
         /* ── Page Title ── */
         .title-row {
@@ -102,23 +126,29 @@
             gap: 14px;
             margin-bottom: 28px;
         }
+
         .btn-back {
-            width: 38px; height: 38px;
+            width: 38px;
+            height: 38px;
             border-radius: 10px;
             border: 1.5px solid var(--border);
             background: var(--white);
             color: var(--accent);
             font-size: 18px;
             cursor: pointer;
-            display: flex; align-items: center; justify-content: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             flex-shrink: 0;
             transition: all .2s;
         }
+
         .btn-back:hover {
             background: var(--accent);
             color: var(--white);
             border-color: var(--accent);
         }
+
         .page-title {
             font-family: 'Playfair Display', serif;
             font-size: 28px;
@@ -128,6 +158,7 @@
             align-items: center;
             gap: 12px;
         }
+
         .page-title::before {
             content: '🛒';
             font-size: 26px;
@@ -158,13 +189,16 @@
             align-items: flex-start;
             transition: box-shadow .25s, transform .25s;
         }
+
         .cart-item:hover {
-            box-shadow: 0 8px 32px rgba(42,122,59,.1);
+            box-shadow: 0 8px 32px rgba(0, 129, 200, .12);
             transform: translateY(-2px);
+            border-color: var(--accent);
         }
 
         .item-image {
-            width: 90px; height: 90px;
+            width: 90px;
+            height: 90px;
             border-radius: 12px;
             object-fit: cover;
             border: 1px solid var(--border);
@@ -172,7 +206,10 @@
             background: var(--bg);
         }
 
-        .item-details { flex: 1; min-width: 0; }
+        .item-details {
+            flex: 1;
+            min-width: 0;
+        }
 
         .item-name {
             font-size: 15px;
@@ -195,6 +232,7 @@
             margin-bottom: 4px;
             margin-right: 4px;
         }
+
         .variant-label { color: var(--muted); font-weight: 500; }
         .variant-value { color: var(--accent); font-weight: 600; }
 
@@ -207,6 +245,7 @@
             align-items: center;
             gap: 8px;
         }
+
         .item-original-price {
             font-size: 12px;
             font-weight: 400;
@@ -224,19 +263,23 @@
         }
 
         .remove-btn {
-            width: 36px; height: 36px;
+            width: 36px;
+            height: 36px;
             border-radius: 9px;
             border: 1.5px solid #f0c4c4;
             background: #fff5f5;
-            color: #c0392b;
+            color: var(--red);
             font-size: 15px;
             cursor: pointer;
-            display: flex; align-items: center; justify-content: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             transition: all .2s;
         }
+
         .remove-btn:hover {
-            background: #c0392b;
-            border-color: #c0392b;
+            background: var(--red);
+            border-color: var(--red);
             color: white;
         }
 
@@ -246,6 +289,7 @@
             align-items: center;
             gap: 6px;
         }
+
         .qty-row {
             display: flex;
             align-items: center;
@@ -254,8 +298,10 @@
             overflow: hidden;
             background: var(--white);
         }
+
         .quantity-btn {
-            width: 36px; height: 36px;
+            width: 36px;
+            height: 36px;
             border: none;
             background: transparent;
             font-size: 17px;
@@ -264,9 +310,15 @@
             font-family: 'DM Sans', sans-serif;
             transition: background .2s;
         }
-        .quantity-btn:hover { background: var(--accent-light); color: var(--accent); }
+
+        .quantity-btn:hover {
+            background: var(--accent-light);
+            color: var(--accent);
+        }
+
         .quantity-input {
-            width: 48px; height: 36px;
+            width: 48px;
+            height: 36px;
             border: none;
             border-left: 1.5px solid var(--border);
             border-right: 1.5px solid var(--border);
@@ -279,6 +331,7 @@
             outline: none;
             -moz-appearance: textfield;
         }
+
         .quantity-input::-webkit-outer-spin-button,
         .quantity-input::-webkit-inner-spin-button { -webkit-appearance: none; }
 
@@ -295,7 +348,8 @@
             width: 100%;
             transition: background .2s;
         }
-        .update-btn:hover { background: #1f5e2c; }
+
+        .update-btn:hover { background: #005FA3; }
 
         /* ── Summary Card ── */
         .cart-summary { position: sticky; top: 80px; }
@@ -338,6 +392,7 @@
             align-items: center;
             font-size: 14px;
         }
+
         .summary-label { color: var(--muted); }
         .summary-value { font-weight: 600; color: var(--dark); }
 
@@ -348,11 +403,9 @@
             padding-top: 14px;
             border-top: 1.5px solid var(--border);
         }
-        .total-label {
-            font-size: 15px;
-            font-weight: 600;
-            color: var(--dark);
-        }
+
+        .total-label { font-size: 15px; font-weight: 600; color: var(--dark); }
+
         .total-value {
             font-family: 'Playfair Display', serif;
             font-size: 22px;
@@ -374,10 +427,11 @@
             letter-spacing: .03em;
             transition: all .25s;
         }
+
         .checkout-btn:hover {
-            background: #1f5e2c;
+            background: #005FA3;
             transform: translateY(-1px);
-            box-shadow: 0 8px 24px rgba(42,122,59,.3);
+            box-shadow: 0 8px 24px rgba(0, 129, 200, .3);
         }
 
         .continue-shopping {
@@ -393,6 +447,7 @@
             cursor: pointer;
             transition: all .2s;
         }
+
         .continue-shopping:hover {
             border-color: var(--accent);
             color: var(--accent);
@@ -404,7 +459,12 @@
             .cart-layout { grid-template-columns: 1fr; }
             .cart-summary { position: static; }
             .cart-item { flex-wrap: wrap; }
-            .item-actions { flex-direction: row; align-items: center; width: 100%; justify-content: space-between; }
+            .item-actions {
+                flex-direction: row;
+                align-items: center;
+                width: 100%;
+                justify-content: space-between;
+            }
         }
     </style>
 </head>
@@ -412,7 +472,7 @@
 <body>
     <header class="header">
         <div class="header-content">
-            <div class="logo">📚 VPP Store</div>
+            <div class="logo">HuuHieu Shop</div>
             <div class="header-icons">
                 <span>🔍</span>
                 <span>❤️</span>
@@ -456,7 +516,7 @@
                                 <div class="item-price">
                                     {{ number_format($ct->cost_product) }}đ
                                     <span class="item-original-price">
-                                        {{ number_format($ct->productVariant->price->price) }}đ
+                                        {{ number_format($ct->productVariant->price->cost_price) }}đ
                                     </span>
                                 </div>
                             </div>
@@ -466,7 +526,8 @@
                                 <form action="{{ route('cart.delete', $ct->variant_id) }}" method="POST">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="remove-btn" onclick="return confirm('Xóa sản phẩm này?')">🗑️</button>
+                                    <button type="submit" class="remove-btn"
+                                        onclick="return confirm('Xóa sản phẩm này?')">🗑️</button>
                                 </form>
 
                                 <!-- Form cập nhật số lượng -->
@@ -476,7 +537,8 @@
                                     <input type="hidden" name="variant_id" value="{{ $ct->variant_id }}">
                                     <div class="qty-row">
                                         <button type="submit" name="action" value="decrease" class="quantity-btn">−</button>
-                                        <input type="number" name="quantity" value="{{ $ct->quantity }}" min="1" class="quantity-input">
+                                        <input type="number" name="quantity" value="{{ $ct->quantity }}" min="1"
+                                            class="quantity-input">
                                         <button type="submit" name="action" value="increase" class="quantity-btn">+</button>
                                     </div>
                                     <button type="submit" class="update-btn">Cập nhật</button>
@@ -497,27 +559,24 @@
                         <span>Thanh toán sau khi nhận hàng</span>
                     </div>
 
+                    <div>
+                        @php $addresses = auth()->user()->addresses; @endphp
+
+                        @if($addresses->isEmpty())
+                            <div style="font-size:13px;color:var(--muted)">Chưa có địa chỉ</div>
+                        @else
+                            @foreach($addresses as $a)
+                                <div style="font-size:13px;color:var(--dark);margin-bottom:4px">
+                                    📍 {{ $a->ward }}, {{ $a->district }}, {{ $a->province }}
+                                </div>
+                            @endforeach
+                        @endif
+                    </div>
+
                     <div class="summary-row">
                         <span class="summary-label">Tạm tính</span>
                         <span class="summary-value" id="subtotal">{{ number_format($total) }}đ</span>
                     </div>
-
-                    {{-- <div class="summary-row">
-                        <span class="summary-label">Phí vận chuyển</span>
-                        <span class="summary-value" id="shipping">30.000đ</span>
-                    </div> --}}
-
-                    {{-- <div class="summary-row">
-                        <span class="summary-label">Giảm giá</span>
-                        <span class="summary-value" style="color: #27ae60;" id="discount">-50.000đ</span>
-                    </div> --}}
-
-                    {{-- <div class="discount-code">
-                        <div class="discount-input-group">
-                            <input type="text" class="discount-input" placeholder="Nhập mã giảm giá">
-                            <button class="apply-btn">Áp dụng</button>
-                        </div>
-                    </div> --}}
 
                     <div class="total-row">
                         <span class="total-label">Tổng cộng</span>
@@ -530,12 +589,14 @@
                         <button class="checkout-btn">Thanh Toán</button>
                     </form>
 
-                    <button class="continue-shopping">Tiếp Tục Mua Hàng</button>
+                    <button class="continue-shopping"><a href="{{ route("home") }}" style="text-decoration: none">Tiếp Tục Mua Hàng</a></button>
 
-                   <a href="{{ route('orders') }}"><button class="continue-shopping">Xem đơn hàng của bạn</button>   </a>   </div>
+                    <a href="{{ route('orders') }}"><button class="continue-shopping">Xem đơn hàng của bạn</button></a>
+                </div>
             </div>
         </div>
     </div>
 
 </body>
+
 </html>

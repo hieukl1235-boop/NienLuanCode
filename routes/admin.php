@@ -31,4 +31,18 @@ Route::middleware('auth', 'isAdmin')->prefix('admin')->controller(AdminControlle
     Route::post('/lock-user/{id}', 'lockUser')->name('lock_user');
     Route::post('/unlock-user/{id}', 'unlockUser')->name('unlock_user');
     Route::post('/delete-user/{id}', 'deleteUser')->name('delete_user');
+    Route::get('/statistical', 'statistical')->name('statistical');
+    Route::get('/manage-discount', 'manageDiscounts')->name('manage_discount');
+    Route::post('/insert-discount', 'insertDiscount')->name('insert_discount');
+    Route::post('/delete-discount/{id}', 'deleteDiscount')->name('delete_discount');
+    Route::get('/form-create-notification', 'formCreateNotification')->name('form_create_notification');
+    Route::post('/create-notification', 'createNotification')->name('create_notification');
+    Route::get('/form-insert-variant/{id}', 'formAddVariant')->name('formAddVariant');
+    Route::post('/post-insert-variant/{id}','storeVariant')->name('post_insert_variant');
+    Route::get('/manage-trademark','viewtrademark')->name('trademark');
+    Route::get('/up-brand/{id}','viewUdbrand')->name('viewupbrand');
+    Route::post('/up-brand/{id}','upbrand')->name('upbrand');
+    Route::get('/insert-brand','viewInsertBrand')->name('viewInsertbrand');
+    Route::post('/post-insert-brand','insertBrand')->name('insertBrand');
+    Route::post('/deleteBrand/{id}','deleteBrand')->name('delete-brand');
 });

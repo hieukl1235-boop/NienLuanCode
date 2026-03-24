@@ -9,14 +9,14 @@
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
         :root {
-            --bg:           #F2F8F3;
+            --bg:           #EBF8FF;
             --white:        #FFFFFF;
-            --dark:         #162418;
-            --accent:       #2A7A3B;
-            --accent-light: #E4F4E7;
-            --accent-mid:   #C2E3C8;
-            --muted:        #5C7A62;
-            --border:       #D0E8D5;
+            --dark:         #0A2540;
+            --accent:       #0081C8;
+            --accent-light: #D6F1FC;
+            --accent-mid:   #B8DFF2;
+            --muted:        #4A7A9B;
+            --border:       #B8DFF2;
         }
 
         body {
@@ -36,11 +36,8 @@
         }
 
         /* ── Page Header ── */
-        .page-header {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
+        .page-header { display: flex; align-items: center; gap: 12px; }
+
         .back-btn {
             width: 38px; height: 38px;
             border-radius: 10px;
@@ -58,6 +55,7 @@
             color: var(--white);
             border-color: var(--accent);
         }
+
         .page-title {
             font-family: 'Playfair Display', serif;
             font-size: 24px;
@@ -74,6 +72,7 @@
             align-items: center;
             gap: 18px;
         }
+
         .avatar {
             width: 64px; height: 64px;
             border-radius: 50%;
@@ -83,6 +82,7 @@
             flex-shrink: 0;
             border: 2px solid rgba(255,255,255,.35);
         }
+
         .avatar-info h2 {
             font-family: 'Playfair Display', serif;
             font-size: 20px;
@@ -90,10 +90,8 @@
             color: var(--white);
             margin-bottom: 4px;
         }
-        .avatar-info p {
-            font-size: 13px;
-            color: rgba(255,255,255,.7);
-        }
+
+        .avatar-info p { font-size: 13px; color: rgba(255,255,255,.7); }
 
         /* ── Card ── */
         .card {
@@ -101,13 +99,15 @@
             border-radius: 16px;
             border: 1px solid var(--border);
             overflow: hidden;
-            box-shadow: 0 4px 20px rgba(42,122,59,.07);
+            box-shadow: 0 4px 20px rgba(0,129,200,.07);
         }
+
         .card-header {
             padding: 16px 22px;
             border-bottom: 1px solid var(--border);
             background: var(--accent-light);
         }
+
         .card-header h3 {
             font-size: 12px;
             font-weight: 700;
@@ -115,6 +115,7 @@
             text-transform: uppercase;
             color: var(--muted);
         }
+
         .card-body {
             padding: 22px;
             display: flex;
@@ -124,6 +125,7 @@
 
         /* ── Fields ── */
         .field { display: flex; flex-direction: column; gap: 6px; }
+
         label {
             font-size: 12px;
             font-weight: 700;
@@ -131,6 +133,7 @@
             text-transform: uppercase;
             color: var(--muted);
         }
+
         input[type="text"],
         input[type="email"] {
             width: 100%;
@@ -144,9 +147,10 @@
             outline: none;
             transition: border-color .2s, box-shadow .2s;
         }
+
         input:focus {
             border-color: var(--accent);
-            box-shadow: 0 0 0 3px rgba(42,122,59,.1);
+            box-shadow: 0 0 0 3px rgba(0,129,200,.1);
         }
 
         /* ── Submit Button ── */
@@ -165,10 +169,11 @@
             letter-spacing: .02em;
             margin-top: 4px;
         }
+
         .btn-submit:hover {
-            background: #1f5e2c;
+            background: #005FA3;
             transform: translateY(-1px);
-            box-shadow: 0 6px 20px rgba(42,122,59,.3);
+            box-shadow: 0 6px 20px rgba(0,129,200,.3);
         }
 
         /* ── Address Card ── */
@@ -176,9 +181,10 @@
             background: var(--white);
             border-radius: 16px;
             border: 1px solid var(--border);
-            box-shadow: 0 4px 20px rgba(42,122,59,.07);
+            box-shadow: 0 4px 20px rgba(0,129,200,.07);
             overflow: hidden;
         }
+
         .address-body {
             padding: 18px 22px;
             display: flex;
@@ -186,16 +192,11 @@
             justify-content: space-between;
             gap: 16px;
         }
-        .address-info {
-            display: flex;
-            align-items: flex-start;
-            gap: 12px;
-        }
-        .address-icon {
-            font-size: 22px;
-            flex-shrink: 0;
-            margin-top: 2px;
-        }
+
+        .address-info { display: flex; align-items: flex-start; gap: 12px; }
+
+        .address-icon { font-size: 22px; flex-shrink: 0; margin-top: 2px; }
+
         .address-label {
             font-size: 11px;
             font-weight: 700;
@@ -204,12 +205,9 @@
             color: var(--muted);
             margin-bottom: 4px;
         }
-        .address-text {
-            font-size: 14px;
-            font-weight: 500;
-            color: var(--dark);
-            line-height: 1.5;
-        }
+
+        .address-text { font-size: 14px; font-weight: 500; color: var(--dark); line-height: 1.5; }
+
         .btn-address {
             flex-shrink: 0;
             padding: 9px 18px;
@@ -227,6 +225,7 @@
             gap: 5px;
             transition: all .2s;
         }
+
         .btn-address:hover {
             background: var(--accent-light);
             border-color: var(--accent);
@@ -291,7 +290,7 @@
                 <div class="address-icon">🏠</div>
                 <div>
                     <div class="address-label">Địa chỉ hiện tại</div>
-                    <div class="address-text">{{ $address->ward ?? 'Xã null'}} ,  {{$address->district ?? 'Huyện null'  }} ,  {{ $address->province ?? 'Tỉnh null'  }} </div>
+                    <div class="address-text">{{ $address->ward ?? 'Xã null' }} , {{ $address->district ?? 'Huyện null' }} , {{ $address->province ?? 'Tỉnh null' }}</div>
                 </div>
             </div>
             <a href="{{ route('user.add_address_view') }}" class="btn-address">✏️ Cập nhật</a>

@@ -1,22 +1,32 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chọn biến thể sản phẩm</title>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
     <style>
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
         :root {
-            --bg:           #F2F8F3;
+            --bg:           #EBF8FF;
             --white:        #FFFFFF;
-            --dark:         #162418;
-            --accent:       #2A7A3B;
-            --accent-light: #E4F4E7;
-            --accent-mid:   #C2E3C8;
-            --muted:        #5C7A62;
-            --border:       #D0E8D5;
+            --dark:         #0A2540;
+            --accent:       #0081C8;
+            --accent-light: #D6F1FC;
+            --accent-mid:   #B8DFF2;
+            --muted:        #4A7A9B;
+            --border:       #B8DFF2;
+            --red:          #E8293A;
         }
 
         body {
@@ -36,7 +46,7 @@
             border-radius: 20px;
             overflow: hidden;
             border: 1px solid var(--border);
-            box-shadow: 0 16px 56px rgba(42,122,59,.12);
+            box-shadow: 0 16px 56px rgba(0, 129, 200, .12);
         }
 
         .product-layout {
@@ -62,12 +72,17 @@
             background: var(--white);
             border: 1px solid var(--border);
         }
+
         .main-image img {
-            width: 100%; height: 100%;
+            width: 100%;
+            height: 100%;
             object-fit: cover;
             transition: transform .35s ease;
         }
-        .main-image:hover img { transform: scale(1.04); }
+
+        .main-image:hover img {
+            transform: scale(1.04);
+        }
 
         .thumbnail-list {
             display: flex;
@@ -76,23 +91,32 @@
             padding-bottom: 4px;
             scrollbar-width: none;
         }
+
         .thumbnail-list::-webkit-scrollbar { display: none; }
 
         .thumbnail {
             flex-shrink: 0;
-            width: 68px; height: 68px;
+            width: 68px;
+            height: 68px;
             border-radius: 10px;
             overflow: hidden;
             cursor: pointer;
             border: 2px solid transparent;
             transition: all .2s;
         }
+
         .thumbnail:hover { border-color: var(--accent-mid); }
+
         .thumbnail.active {
             border-color: var(--accent);
             box-shadow: 0 0 0 2px var(--white), 0 0 0 4px var(--accent);
         }
-        .thumbnail img { width: 100%; height: 100%; object-fit: cover; }
+
+        .thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
 
         /* ── Info Section ── */
         .info-section {
@@ -106,6 +130,7 @@
             padding-bottom: 20px;
             border-bottom: 1px solid var(--border);
         }
+
         .product-info h2 {
             font-family: 'Playfair Display', serif;
             font-size: 24px;
@@ -114,6 +139,7 @@
             margin-bottom: 10px;
             line-height: 1.3;
         }
+
         .product-price {
             font-family: 'Playfair Display', serif;
             font-size: 30px;
@@ -122,9 +148,8 @@
         }
 
         /* ── Variant Section ── */
-        .variant-section {
-            margin-bottom: 20px;
-        }
+        .variant-section { margin-bottom: 20px; }
+
         .variant-section > label {
             display: block;
             font-size: 12px;
@@ -145,15 +170,23 @@
         .variant-option input { display: none; }
 
         /* Label with image */
-        .variant-option label { display: block; cursor: pointer; transition: all .25s; }
+        .variant-option label {
+            display: block;
+            cursor: pointer;
+            transition: all .25s;
+        }
+
         .variant-option label img {
-            width: 68px; height: 68px;
+            width: 68px;
+            height: 68px;
             object-fit: cover;
             border-radius: 10px;
             border: 2px solid var(--border);
             transition: all .25s;
         }
+
         .variant-option label:hover img { border-color: var(--accent-mid); }
+
         .variant-option input:checked + label img {
             border-color: var(--accent);
             box-shadow: 0 0 0 2px var(--white), 0 0 0 4px var(--accent);
@@ -170,17 +203,19 @@
             background: var(--white);
             color: var(--dark);
         }
+
         .variant-option label:not(:has(img)):hover {
             border-color: var(--accent);
             color: var(--accent);
             background: var(--accent-light);
         }
+
         .variant-option input:checked + label:not(:has(img)) {
             border-color: var(--accent);
             background: var(--accent);
             color: var(--white);
             transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(42,122,59,.25);
+            box-shadow: 0 4px 12px rgba(0, 129, 200, .25);
         }
 
         /* ── Quantity ── */
@@ -193,8 +228,10 @@
             background: var(--white);
             margin-top: 6px;
         }
+
         .quantity-box button {
-            width: 42px; height: 42px;
+            width: 42px;
+            height: 42px;
             border: none;
             background: transparent;
             font-size: 18px;
@@ -203,9 +240,15 @@
             font-family: 'DM Sans', sans-serif;
             transition: background .2s;
         }
-        .quantity-box button:hover { background: var(--accent-light); color: var(--accent); }
+
+        .quantity-box button:hover {
+            background: var(--accent-light);
+            color: var(--accent);
+        }
+
         .quantity-box input {
-            width: 56px; height: 42px;
+            width: 56px;
+            height: 42px;
             border: none;
             border-left: 1.5px solid var(--border);
             border-right: 1.5px solid var(--border);
@@ -218,6 +261,7 @@
             outline: none;
             -moz-appearance: textfield;
         }
+
         .quantity-box input::-webkit-outer-spin-button,
         .quantity-box input::-webkit-inner-spin-button { -webkit-appearance: none; }
 
@@ -228,7 +272,9 @@
             margin-top: auto;
             padding-top: 24px;
         }
-        .footer button {
+
+        .footer button,
+        .footer a {
             flex: 1;
             padding: 14px;
             border: none;
@@ -239,26 +285,34 @@
             font-weight: 700;
             transition: all .25s;
             letter-spacing: .02em;
+            text-align: center;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
+
         .btn-cancel {
             background: var(--white);
             color: var(--muted);
             border: 1.5px solid var(--border) !important;
-            border: none;
         }
+
         .btn-cancel:hover {
             background: var(--accent-light);
             border-color: var(--accent) !important;
             color: var(--accent);
         }
+
         .btn-add {
             background: var(--accent);
             color: var(--white);
         }
+
         .btn-add:hover {
-            background: #1f5e2c;
+            background: #005FA3;
             transform: translateY(-1px);
-            box-shadow: 0 8px 24px rgba(42,122,59,.3);
+            box-shadow: 0 8px 24px rgba(0, 129, 200, .3);
         }
 
         /* ── Responsive ── */
@@ -278,16 +332,15 @@
             <div class="image-section">
                 @foreach($products->productImages as $img)
                     <div class="main-image">
-                        <img id="mainImage" src="{{ asset('storage/images/products/' . $img->image_url) }}" alt="{{ $products->name }}">
+                        <img id="mainImage" src="{{ asset('storage/images/products/' . $img->image_url) }}"
+                            alt="{{ $products->name }}">
                     </div>
                 @endforeach
                 <div class="thumbnail-list">
-                    <div class="thumbnail active" onclick="changeMainImage(this, '{{ asset('storage/images/variants/' . $img->image_url) }}')">
-                        <img src="{{ asset('storage/images/products     /' . $img->image_url) }}" alt="Ảnh chính">
-                    </div>
                     @foreach($products->productVariants as $variant)
                         @foreach($variant->variantImages as $vi)
-                            <div class="thumbnail" onclick="changeMainImage(this, '{{ asset('storage/images/variants/' . $vi->image_url) }}')">
+                            <div class="thumbnail"
+                                onclick="changeMainImage(this, '{{ asset('storage/images/variants/' . $vi->image_url) }}')">
                                 <img src="{{ asset('storage/images/variants/' . $vi->image_url) }}" alt="Biến thể">
                             </div>
                         @endforeach
@@ -302,46 +355,28 @@
 
                     <div class="product-info">
                         <h2>{{ $products->name }}</h2>
-                        <p class="product-price">{{ number_format($products->price->final) }}đ</p>
+                        <p class="product-price"></p>
                     </div>
 
-                   @foreach($products->productVariants as $variant)
-<div class="variant-section">
-    <div class="variant-options">
-        <div class="variant-option">
+                    @foreach($products->productVariants as $variant)
+                        <div class="variant-section">
+                            <div class="variant-options">
+                                <div class="variant-option">
+                                    <input type="radio" name="variant_id" value="{{ $variant->id }}"
+                                        id="var-{{ $variant->id }}" data-price="{{ $variant->getPriceVarAttribute() }}"
+                                        data-image="{{ $variant->image ?? '' }}" required>
 
-            <input type="radio"
-                name="variant_id"
-                value="{{ $variant->id }}"
-                id="var-{{ $variant->id }}"
-                data-price="{{ $variant->getPriceVarAttribute() }}"
-                data-image="{{ $variant->image ?? '' }}"
-                required>
-
-            <label for="var-{{ $variant->id }}" onclick="updateVariant(this)">
-
-                {{-- nếu có ảnh --}}
-                @if($variant->variantImages->count() > 0)
-                    @foreach($variant->variantImages as $vi)
-                        @if($vi->image_url)
-                            <img src="{{ asset('storage/images/variants/' . $vi->image_url) }}" alt="">
-                        @endif
+                                    <label for="var-{{ $variant->id }}" onclick="updateVariant(this)">
+                                        <span>
+                                            {{ $variant->variantAttributes
+                                                ->pluck('attributeValue.value')
+                                                ->implode(' - ') }}
+                                        </span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
                     @endforeach
-                @endif
-
-                {{-- hiển thị tất cả attribute của variant --}}
-                <span>
-                    {{ $variant->variantAttributes
-                        ->pluck('attributeValue.value')
-                        ->implode(' - ') }}
-                </span>
-
-            </label>
-
-        </div>
-    </div>
-</div>
-@endforeach
 
                     <div class="variant-section">
                         <label>Số lượng</label>
@@ -353,7 +388,7 @@
                     </div>
 
                     <div class="footer">
-                        <button type="reset" class="btn-cancel">Hủy</button>
+                        <a href="{{ route('home') }}" class="btn-cancel">Hủy</a>
                         <button type="submit" class="btn-add">🛒 Thêm vào giỏ</button>
                     </div>
                 </form>
@@ -394,4 +429,5 @@
         }
     </script>
 </body>
-</html>
+
+</html> 
