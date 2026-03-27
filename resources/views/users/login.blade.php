@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -157,12 +158,25 @@
         }
     </style>
 </head>
+
 <body>
     <div class="container">
         <div class="header">
             <h1>Đăng Nhập</h1>
             <p>Chào mừng bạn trở lại</p>
         </div>
+        @if(session('success'))
+            <div class="alert alert-success">
+                {{ session('success') }}
+            </div>
+        @endif
+        @if ($errors->any())
+            <div class="alert alert-danger">
+                @foreach ($errors->all() as $error)
+                    <div>{{ $error }}</div>
+                @endforeach
+            </div>
+        @endif
 
         <div class="form-container">
             <form id="loginForm" method="post" action="{{ route('user.login.post') }}" novalidate>
@@ -192,8 +206,9 @@
                 Chưa có tài khoản? <a href="{{ route('user.register') }}">Đăng ký ngay</a>
             </div>
         </div>
-    </div>  
+    </div>
 
-    
+
 </body>
+
 </html>

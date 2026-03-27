@@ -19,15 +19,15 @@
         }
 
         :root {
-            --bg:           #EBF8FF;
-            --white:        #FFFFFF;
-            --dark:         #0A2540;
-            --accent:       #0081C8;
+            --bg: #EBF8FF;
+            --white: #FFFFFF;
+            --dark: #0A2540;
+            --accent: #0081C8;
             --accent-light: #D6F1FC;
-            --accent-mid:   #B8DFF2;
-            --muted:        #4A7A9B;
-            --border:       #B8DFF2;
-            --red:          #E8293A;
+            --accent-mid: #B8DFF2;
+            --muted: #4A7A9B;
+            --border: #B8DFF2;
+            --red: #E8293A;
         }
 
         body {
@@ -112,7 +112,9 @@
             transition: color .2s;
         }
 
-        .breadcrumb a:hover { color: var(--accent); }
+        .breadcrumb a:hover {
+            color: var(--accent);
+        }
 
         .breadcrumb span:last-child {
             color: var(--dark);
@@ -233,8 +235,15 @@
             margin-right: 4px;
         }
 
-        .variant-label { color: var(--muted); font-weight: 500; }
-        .variant-value { color: var(--accent); font-weight: 600; }
+        .variant-label {
+            color: var(--muted);
+            font-weight: 500;
+        }
+
+        .variant-value {
+            color: var(--accent);
+            font-weight: 600;
+        }
 
         .item-price {
             margin-top: 10px;
@@ -333,7 +342,9 @@
         }
 
         .quantity-input::-webkit-outer-spin-button,
-        .quantity-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+        .quantity-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+        }
 
         .update-btn {
             padding: 7px 16px;
@@ -349,10 +360,15 @@
             transition: background .2s;
         }
 
-        .update-btn:hover { background: #005FA3; }
+        .update-btn:hover {
+            background: #005FA3;
+        }
 
         /* ── Summary Card ── */
-        .cart-summary { position: sticky; top: 80px; }
+        .cart-summary {
+            position: sticky;
+            top: 80px;
+        }
 
         .summary-card {
             background: var(--white);
@@ -393,8 +409,14 @@
             font-size: 14px;
         }
 
-        .summary-label { color: var(--muted); }
-        .summary-value { font-weight: 600; color: var(--dark); }
+        .summary-label {
+            color: var(--muted);
+        }
+
+        .summary-value {
+            font-weight: 600;
+            color: var(--dark);
+        }
 
         .total-row {
             display: flex;
@@ -404,7 +426,11 @@
             border-top: 1.5px solid var(--border);
         }
 
-        .total-label { font-size: 15px; font-weight: 600; color: var(--dark); }
+        .total-label {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--dark);
+        }
 
         .total-value {
             font-family: 'Playfair Display', serif;
@@ -456,9 +482,18 @@
 
         /* ── Responsive ── */
         @media (max-width: 768px) {
-            .cart-layout { grid-template-columns: 1fr; }
-            .cart-summary { position: static; }
-            .cart-item { flex-wrap: wrap; }
+            .cart-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .cart-summary {
+                position: static;
+            }
+
+            .cart-item {
+                flex-wrap: wrap;
+            }
+
             .item-actions {
                 flex-direction: row;
                 align-items: center;
@@ -495,7 +530,23 @@
 
         <div class="cart-layout">
             <div class="cart-items">
+                @if(session('success'))
+                    <div class="alert alert-success" style="color: greenyellow">
+                        {{ session('success') }}
 
+                </div>@endif
+                 @if(session('error'))
+                    <div class="alert alert-success" style="color: red">
+                        {{ session('error') }}
+
+                </div>@endif
+                @if ($errors->any())
+                    <div class="alert alert-danger">
+                        @foreach ($errors->all() as $error)
+                            <div>{{ $error }}</div>
+                        @endforeach
+                    </div>
+                @endif
                 @foreach ($cart as $c)
                     @foreach ($c->cartItems as $ct)
                         <div class="cart-item">
@@ -589,7 +640,8 @@
                         <button class="checkout-btn">Thanh Toán</button>
                     </form>
 
-                    <button class="continue-shopping"><a href="{{ route("home") }}" style="text-decoration: none">Tiếp Tục Mua Hàng</a></button>
+                    <button class="continue-shopping"><a href="{{ route("home") }}" style="text-decoration: none">Tiếp
+                            Tục Mua Hàng</a></button>
 
                     <a href="{{ route('orders') }}"><button class="continue-shopping">Xem đơn hàng của bạn</button></a>
                 </div>

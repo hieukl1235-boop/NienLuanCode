@@ -148,7 +148,7 @@ class SellerController extends Controller
     {
         $address = DB::table('addresses')->where('user_id', Auth::id())->first();
         if (!$address) {
-            return redirect()->back()->with('error', 'Vui lòng thêm địa chỉ trước khi đặt hàng');
+            return redirect()->route("user.profile")->with('error', 'Vui lòng thêm địa chỉ trước khi đặt hàng');
         }
         $infor = DB::table('users')->where('id', Auth::id())->first();
         if (!$infor) {
