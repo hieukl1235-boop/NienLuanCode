@@ -33,7 +33,7 @@ class InsertProduct extends FormRequest
             'has_variant' => 'nullable|boolean',
 
             // ===== KHÔNG BIẾN THỂ =====
-            'cost_price' => '',
+            // 'cost_price' => '',
             'price'      => '',
             'stock'      => '',
             'attributes' => 'nullable|string|max:255',

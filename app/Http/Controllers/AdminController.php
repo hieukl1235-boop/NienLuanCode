@@ -526,7 +526,36 @@ class AdminController extends Controller
         $order->update([
             'status' => 'Đã hủy',
         ]);
+        // trả lại số lượng trong kho
+        foreach ($order->orderItems as $oi) {
+            $quantity = $oi->variant->inventory->quantity + $oi->quantity;
+            inventory::where(
+                'variant_id',
+                $oi->variant_id
+            )->update([
+                'quantity' => $quantity
+            ]);
+        }
+        // thêm thông báo 
+            notifications::insert([
+                'content' => 'Đơn hàng #' . $order->id . ' của bạn đã bị hủy',
+                'user_id' => $order->user_id,
+            ]);
         return redirect()->back()->with('success', 'Đã hủy đơn hàng thành công');
+    }
+    // giao thành công
+    public function deliverySuccess($id)
+    {
+        $order = Order::findOrFail($id);
+        $order->update([
+            'status' => 'Đã giao hàng',
+        ]);
+        // thêm thông báo
+        notifications::insert([
+            'content' => 'Đơn hàng #' . $order->id . ' của bạn đã được giao thành công',
+            'user_id' => $order->user_id,
+        ]);
+        return redirect()->back()->with('success', 'Cập nhật đơn hàng thành công');
     }
 
     // hiển thị chi tiết 1 đơn hàng
@@ -750,6 +779,7 @@ class AdminController extends Controller
                 'end_date' => $request->end_date,
             ]
         );
+        return redirect()->back()->with('success', 'Thêm giảm giá thành công');
     }
     //xoa giảm giá
     public function deleteDiscount($id)
@@ -773,6 +803,7 @@ class AdminController extends Controller
                 'user_id' => $user->id,
             ]);
         }
+        return redirect()->back()->with('success', 'Tạo thông báo thành công');
     }
     // xem form thêm biến thể
     public function formAddVariant($id)
@@ -885,4 +916,18 @@ class AdminController extends Controller
 
         return back()->with('success', 'Xóa thành công');
     }
+    // thống kê khách hàng tìm năng
+    public function potentialCustomers()
+{
+    $potentialCustomers = User::whereHas('orders', function ($q) {
+            $q->where('status', 'Đã giao hàng');
+        })
+        ->withSum('orders', 'total_price')   // tổng tiền
+        ->withCount('orders')                // số đơn hàng
+        ->orderBy('orders_sum_total_price', 'desc')
+        ->take(10)
+        ->get();
+
+    return view('admin.potential_customers', compact('potentialCustomers'));
+}
 }

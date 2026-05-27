@@ -318,6 +318,11 @@
                                         @csrf
                                         <button type="submit" class="btn-action">Chi tiết</button>
                                    </form>
+                                    <form action="{{ route('admin.delivery_success', $order->id) }}" method="POST" style="display:inline;">
+                                        @csrf
+                                        <button type="submit" class="btn-action"
+                                            onclick="return confirm('Xác nhận đã giao hàng thành công?')">✅ Giao thành công</button>
+                                    </form>
                                 </div>
                             </td>
                         </tr>

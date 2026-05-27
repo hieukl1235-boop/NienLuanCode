@@ -244,6 +244,16 @@ class SellerController extends Controller
         $order->update([
             'status' => 'Đã hủy',
         ]);
+        // trả lại số lượng trong kho
+        foreach ($order->orderItems as $oi) {
+            $quantity = $oi->variant->inventory->quantity + $oi->quantity;
+            inventory::where(
+                'variant_id',
+                $oi->variant_id
+            )->update([
+                'quantity' => $quantity
+            ]);
+        }
         return redirect()->back()->with('success', 'Hủy đơn hàng thành công');
     }
 }

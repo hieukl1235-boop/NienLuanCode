@@ -304,11 +304,11 @@
         <div class="section" id="simpleProduct">
             <div class="section-title">💰 Giá & Tồn kho</div>
             <div class="row">
-                <div>
+                {{-- <div>
                     <label>Giá nhập</label>
                     <input type="number" name="cost_price" placeholder="0">
-                </div>
-                <div>
+                </div> --}}
+                <div>   
                     <label>Giá bán</label>
                     <input type="number" name="price" placeholder="0">
                 </div>

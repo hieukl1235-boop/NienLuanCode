@@ -925,7 +925,7 @@
                             <span class="nav-icon-dot"></span>
                         </button>
                         <div class="notif-dropdown">
-                            <div class="notif-header">
+                            {{-- <div class="notif-header">
                                 <span>🔔 Thông báo</span>
                                 <a href="#">Đánh dấu đã đọc</a>
                             </div>
@@ -951,7 +951,7 @@
                                         <span>2 giờ trước</span>
                                     </div>
                                 </div>
-                            </div>
+                            </div> --}}
                             <div class="notif-footer">
                                 <a href="{{ route('user.notifications') }}">Xem tất cả thông báo →</a>
                             </div>

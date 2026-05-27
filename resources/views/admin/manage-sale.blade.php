@@ -87,7 +87,7 @@
             <thead>
                 <tr>
                     <th>Sản phẩm / Biến thể</th>
-                    <th>Giá gốc</th>
+                    <th>Giá bán chưa giảm</th>
                     <th>Giảm</th>
                     <th>Giá sau giảm</th>
                     <th>Hạn dùng</th>

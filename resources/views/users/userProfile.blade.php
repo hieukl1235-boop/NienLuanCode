@@ -287,11 +287,11 @@
                 {{ session('success') }}
             </div>
         @endif
-         @if(session('error'))
-                    <div class="alert alert-success" style="color: red">
-                        {{ session('error') }}
-
-                </div>@endif
+        @if(session('error'))
+            <div class="alert alert-success" style="color: red">
+                {{ session('error') }}
+            </div>
+        @endif
         <!-- Avatar -->
         <div class="avatar-card">
             <div class="avatar">👤</div>

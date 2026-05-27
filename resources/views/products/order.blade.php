@@ -308,12 +308,10 @@
               <div class="item-bot">
                 <div class="qty">x{{ $oi->quantity }}</div>
                 @if($oi->variant->discount->discount_percent ?? 0 != 0)
-                  @php
-                    $discounted_price = $oi->variant->price->cost_price - ($oi->variant->price->cost_price * $oi->variant->discount->discount_percent / 100);
-                  @endphp
+                 
                   <div class="price">
-                    <span class="old">{{ number_format($oi->variant->price->cost_price) }}₫</span>
-                    {{ number_format($discounted_price) }}₫
+                    <span class="old">{{ number_format($oi->variant->price->price) }}₫</span>
+                    {{ number_format($oi->price) }}₫
                   </div>
                 @endif
               </div>

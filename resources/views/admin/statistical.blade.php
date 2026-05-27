@@ -393,25 +393,25 @@
             <div class="stat-icon">💰</div>
             <div class="stat-label">Doanh thu tháng này</div>
             <div class="stat-value">{{ number_format($revenue) }}đ</div>
-            <div class="stat-change up">▲ {{ $percentChange }}% so tháng trước</div>
+            <div class="stat-change up">▲ {{ number_format($percentChange)  }}% so tháng trước</div>
         </div>
         <div class="stat-card">
             <div class="stat-icon">🛒</div>
             <div class="stat-label">Tổng đơn hàng</div>
             <div class="stat-value">{{ $totalOrders }}</div>
-            <div class="stat-change up">▲ {{  $percentChangeOrders }}% so tháng trước</div>
+            <div class="stat-change up">▲ {{ number_format($percentChangeOrders)  }}% so tháng trước</div>
         </div>
         <div class="stat-card">
             <div class="stat-icon">👥</div>
             <div class="stat-label">Khách hàng mới</div>
             <div class="stat-value">{{ $newUser }}</div>
-            <div class="stat-change down">▼ {{ $percentChangeNewUser }}% so tháng trước</div>
+            <div class="stat-change down">▼ {{number_format($percentChangeNewUser)  }}% so tháng trước</div>
         </div>
         <div class="stat-card">
             <div class="stat-icon">📦</div>
             <div class="stat-label">Sản phẩm bán ra</div>
             <div class="stat-value">{{ $countProductSold }}</div>
-            <div class="stat-change up">▲ {{$percentChangeProductSold}}% so tháng trước</div>
+            <div class="stat-change up">▲ {{number_format($percentChangeProductSold) }}% so tháng trước</div>
         </div>
     </div>
 
@@ -503,7 +503,7 @@
                         <div class="order-name">{{ $order->user->name }}</div>
                     </div>
                     <span class="badge badge-wait">{{ $order->status }}</span>
-                    <span class="order-amount">{{ $order->total_price }}đ</span>
+                    <span class="order-amount">{{ number_format($order->total_price ) }}đ</span>
                 </div>
                 @endforeach
                 

@@ -24,6 +24,7 @@ Route::middleware('auth', 'isAdmin')->prefix('admin')->controller(AdminControlle
     Route::get('/manage-orders', 'manageOrders')->name('manage_orders');
     Route::post('/confirm-order/{id}', 'confirmOrder')->name('confirm_order');
     Route::post('/cancel-order/{id}', 'rejectOrder')->name('cancel_order');
+    Route::post('/delivery-success/{id}', 'deliverySuccess')->name('delivery_success');
     Route::get('/order-items/{id}', 'orderDetails')->name('order_items');
     Route::get('/manage-users', 'showUser')->name('manage_users');
     Route::post('/insert-user', 'insertUser')->name('insert_user');
@@ -45,4 +46,5 @@ Route::middleware('auth', 'isAdmin')->prefix('admin')->controller(AdminControlle
     Route::get('/insert-brand','viewInsertBrand')->name('viewInsertbrand');
     Route::post('/post-insert-brand','insertBrand')->name('insertBrand');
     Route::post('/deleteBrand/{id}','deleteBrand')->name('delete-brand');
+    Route::get('/potential-customers', 'potentialCustomers')->name('potential_customers');
 });

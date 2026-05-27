@@ -288,19 +288,19 @@
             <p>Bảng điều khiển</p>
         </div>
         <nav class="sidebar-nav">
-            <div class="nav-section-label">Quản lý</div>
-             <a href="{{ route('admin.manage_products') }}" class="nav-item ">
+           <div class="nav-section-label">Quản lý</div>
+
+            <a href="{{ route('admin.manage_products') }}" class="nav-item ">
                 <span class="nav-icon">📦</span>
                 Quản lý sản phẩm
             </a>
-            <a href="{{ route('admin.manage_category') }}" class="nav-item active">
+            <a href="{{ route('admin.manage_category') }}" class="nav-item">
                 <span class="nav-icon">🗂️</span>
                 Quản lý danh mục
             </a>
             <a href="{{ route('admin.manage_orders') }}" class="nav-item">
                 <span class="nav-icon">🛒</span>
                 Quản lý đơn hàng
-              
             </a>
             <a href="{{ route('admin.manage_users') }}" class="nav-item">
                 <span class="nav-icon">👥</span>
@@ -316,7 +316,16 @@
             <a href="{{ route('admin.form_create_notification') }}" class="nav-item">
                 <span class="nav-icon">🔔</span>
                 Tạo thông báo
-               
+            </a>
+            <a href="{{ route('admin.trademark') }}" class="nav-item">
+                <span class="nav-icon">🗂️</span>
+
+                Quản lí thương hiệu
+            </a>
+            <a href="{{ route('admin.potential_customers') }}" class="nav-item">
+                <span class="nav-icon">👥</span>
+
+                Khách hàng tiềm năng
             </a>
 
             <div class="nav-section-label">Báo cáo</div>

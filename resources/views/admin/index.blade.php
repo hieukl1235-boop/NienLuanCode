@@ -460,6 +460,11 @@
 
                 Quản lí thương hiệu
             </a>
+            <a href="{{ route('admin.potential_customers') }}" class="nav-item">
+                <span class="nav-icon">👥</span>
+
+                Khách hàng tiềm năng
+            </a>
 
             <div class="nav-section-label">Báo cáo</div>
 

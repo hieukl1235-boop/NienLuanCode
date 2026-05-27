@@ -535,7 +535,7 @@
                         {{ session('success') }}
 
                 </div>@endif
-                 @if(session('error'))
+                @if(session('error'))
                     <div class="alert alert-success" style="color: red">
                         {{ session('error') }}
 
@@ -563,11 +563,11 @@
                                         <span class="variant-value">{{ $attr->attributeValue->value }}</span>
                                     </div>
                                 @endforeach
-
+                                
                                 <div class="item-price">
                                     {{ number_format($ct->cost_product) }}đ
                                     <span class="item-original-price">
-                                        {{ number_format($ct->productVariant->price->cost_price) }}đ
+                                        {{ number_format($ct->productVariant->price->price) }}đ
                                     </span>
                                 </div>
                             </div>
@@ -640,8 +640,9 @@
                         <button class="checkout-btn">Thanh Toán</button>
                     </form>
 
-                    <button class="continue-shopping"><a href="{{ route("home") }}" style="text-decoration: none">Tiếp
-                            Tục Mua Hàng</a></button>
+                    <a class="continue-shopping href="{{ route("home") }}" style="text-decoration: none">Tiếp
+                        Tục Mua Hàng</a>
+                        
 
                     <a href="{{ route('orders') }}"><button class="continue-shopping">Xem đơn hàng của bạn</button></a>
                 </div>

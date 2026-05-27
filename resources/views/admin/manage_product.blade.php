@@ -477,7 +477,6 @@
                         <th>Tổng biến thể</th>
                         <th>Tổng tồn kho</th>
                         <th>Giá bán (min–max)</th>
-                        <th>% Giảm giá</th>
                         <th>Thao tác</th>
                     </tr>
                 </thead>
@@ -509,11 +508,11 @@
                             @php $minPrice = 0;
                             $maxPrice = 0; @endphp
                             @foreach($p->productVariants as $variant)
-                                @if($minPrice == 0 || $variant->price->cost_price < $minPrice)
-                                    @php $minPrice = $variant->price->cost_price; @endphp
+                                @if($minPrice == 0 || $variant->price->price < $minPrice)
+                                    @php $minPrice = $variant->price->price; @endphp
                                 @endif
-                                @if($variant->price->cost_price > $maxPrice)
-                                    @php $maxPrice = $variant->price->cost_price; @endphp
+                                @if($variant->price->price > $maxPrice)
+                                    @php $maxPrice = $variant->price->price; @endphp
                                 @endif
                             @endforeach
                             <td>
@@ -526,7 +525,7 @@
                                 </strong>
                             </td>
 
-                            @php $maxDiscount = 0;
+                            {{-- @php $maxDiscount = 0;
                             $minDiscount = 0; @endphp
                             @foreach($p->productVariants as $variant)
                                 @if($variant->discount_percent > $maxDiscount)
@@ -542,7 +541,7 @@
                                 @else
                                     <span class="badge-discount">-{{ $minDiscount }} đến -{{ $maxDiscount }}% 🔥</span>
                                 @endif
-                            </td>
+                            </td> --}}
 
                             <td>
                                 <div style="display:flex;gap:8px;">
@@ -580,18 +579,18 @@
                                                 <div class="price-box">
                                                     <span class="price-label">Giá nhập</span>
                                                     <span
-                                                        class="price-value price-import">{{ number_format($variant->price->price ?? 0) }}đ</span>
+                                                        class="price-value price-import">{{ number_format($variant->price->cost_price ?? 0) }}đ</span>
                                                 </div>
 
                                                 <div class="price-box">
-                                                    <span class="price-label">Giá gốc</span>
+                                                    <span class="price-label">Giá bán chưa giảm</span>
                                                     <span
-                                                        class="price-value price-original">{{ number_format($variant->price->cost_price) }}đ</span>
+                                                        class="price-value price-original">{{ number_format($variant->price->price) }}đ</span>
                                                 </div>
 
                                                 @php
                                                     $discountPercent = $variant->discount->discount_percent ?? 0;
-                                                    $originPrice = $variant->price->cost_price;
+                                                    $originPrice = $variant->price->price ?? 0 ;
                                                     $sellPrice = $originPrice - ($originPrice * $discountPercent / 100);
                                                 @endphp
                                                 <div class="price-box">
@@ -603,7 +602,7 @@
                                                 </div>
 
                                                 @php
-                                                    $costPrice = $variant->price->price ?? 0;
+                                                    $costPrice = $variant->price->cost_price ?? 0;
                                                     $profit = $sellPrice - $costPrice;
                                                     $percentProfit = $costPrice > 0 ? ($profit * 100 / $costPrice) : 0;
                                                 @endphp

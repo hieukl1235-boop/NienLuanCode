@@ -481,61 +481,76 @@
                 </tr>
             </thead>
             <tbody id="userTable">
+                @if(session('success'))
+                    <tr>
+                        <td colspan="8" style="color:green;text-align:center;padding:10px 0">
+                            {{ session('success') }}
+                        </td>
+                    </tr>
+                @endif
+                @if(session('error'))
+                    <tr>
+                        <td colspan="8" style="color:red;text-align:center;padding:10px 0">
+                            {{ session('error') }}
+                        </td>
+                    </tr>
+                @endif
                 @foreach($users as $u)
 
-                   <tr data-name="{{ $u->name }}">
-    <td style="color:var(--muted);font-size:13px">{{ $u->id }}</td>
-    <td>
-        <div class="user-cell">
-            <div class="avatar" style="background:#2A7A3B">A</div>
-            <div>
-                <div class="user-name">{{ $u->name }}</div>
-                <div class="user-email">{{ $u->email }}</div>
-            </div>
-        </div>
-    </td>
-    <td><span class="phone-text">{{ $u->userProfile->phone ?? 'Chưa có' }}</span></td>
-    <td>
-        <form method="POST" action="{{ route('admin.update_role', $u->id) }}">
-            @csrf
-            <select class="role-select" name="role">
-                <option value="user" {{ $u->role == 'user' ? 'selected' : '' }}>Khách hàng</option>
-                <option value="admin" {{ $u->role == 'admin' ? 'selected' : '' }}>Admin</option>
-            </select>
-            <button type="submit">Cập nhật</button>
-        </form>
-    </td>
-    <td>
-        @if($u->status == 1)
-            <span class="badge badge-active">Hoạt động</span>
-        @else
-            <span class="badge badge-blocked">Bị khóa</span>
-        @endif
-    </td>
-    <td><span class="date-text">{{ $u->created_at->format('d/m/y') }}</span></td>
-    <td>
-        <div class="actions">
-            <form method="POST" action="{{ route('admin.delete_user', $u->id) }}" onsubmit="return confirm('Bạn có chắc muốn xóa người dùng này không? Hành động này không thể hoàn tác.')">
-                @csrf
-                
-            <button class="btn-icon red" title="Xóa">🗑</button>
-            </form>
-        </div>
-    </td>
-    <td>
-        @if($u->status == 1)
-            <form method="POST" action="{{ route('admin.lock_user', $u->id) }}">
-                @csrf
-                <button class="btn-icon red" title="Khóa tài khoản">🔒</button>
-            </form>
-        @else
-            <form method="POST" action="{{ route('admin.unlock_user', $u->id) }}">
-                @csrf
-                <button class="btn-icon" title="Mở khóa tài khoản">🔓</button>
-            </form>
-        @endif
-    </td>
-</tr>
+                    <tr data-name="{{ $u->name }}">
+                        <td style="color:var(--muted);font-size:13px">{{ $u->id }}</td>
+                        <td>
+                            <div class="user-cell">
+                                <div class="avatar" style="background:#2A7A3B">A</div>
+                                <div>
+                                    <div class="user-name">{{ $u->name }}</div>
+                                    <div class="user-email">{{ $u->email }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td><span class="phone-text">{{ $u->userProfile->phone ?? 'Chưa có' }}</span></td>
+                        <td>
+                            <form method="POST" action="{{ route('admin.update_role', $u->id) }}">
+                                @csrf
+                                <select class="role-select" name="role">
+                                    <option value="user" {{ $u->role == 'user' ? 'selected' : '' }}>Khách hàng</option>
+                                    <option value="admin" {{ $u->role == 'admin' ? 'selected' : '' }}>Admin</option>
+                                </select>
+                                <button type="submit">Cập nhật</button>
+                            </form>
+                        </td>
+                        <td>
+                            @if($u->status == 1)
+                                <span class="badge badge-active">Hoạt động</span>
+                            @else
+                                <span class="badge badge-blocked">Bị khóa</span>
+                            @endif
+                        </td>
+                        <td><span class="date-text">{{ $u->created_at->format('d/m/y') }}</span></td>
+                        <td>
+                            <div class="actions">
+                                <form method="POST" action="{{ route('admin.delete_user', $u->id) }}"
+                                    onsubmit="return confirm('Bạn có chắc muốn xóa người dùng này không? Hành động này không thể hoàn tác.')">
+                                    @csrf
+
+                                    <button class="btn-icon red" title="Xóa">🗑</button>
+                                </form>
+                            </div>
+                        </td>
+                        <td>
+                            @if($u->status == 1)
+                                <form method="POST" action="{{ route('admin.lock_user', $u->id) }}">
+                                    @csrf
+                                    <button class="btn-icon red" title="Khóa tài khoản">🔒</button>
+                                </form>
+                            @else
+                                <form method="POST" action="{{ route('admin.unlock_user', $u->id) }}">
+                                    @csrf
+                                    <button class="btn-icon" title="Mở khóa tài khoản">🔓</button>
+                                </form>
+                            @endif
+                        </td>
+                    </tr>
                 @endforeach
             </tbody>
         </table>
@@ -569,10 +584,10 @@
                     </div>
                     <div class="field">
                         <label>Vai trò</label>
-                        
+
                         <select name="role">
-                          
-                            <option value="user" >Khách hàng</option>
+
+                            <option value="user">Khách hàng</option>
                             <option value="admin">Admin</option>
                         </select>
                     </div>
